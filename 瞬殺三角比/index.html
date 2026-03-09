@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瞬殺三角比</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #080c14;
+  --surface: #0d1120;
+  --card:    #111827;
+  --border:  #1e2d45;
+  --accent:  #38bdf8;
+  --hot:     #f472b6;
+  --gold:    #fbbf24;
+  --green:   #34d399;
+  --red:     #f87171;
+  --text:    #e2e8f0;
+  --muted:   #64748b;
+  --fd: 'Zen Dots', cursive;
+  --fb: 'Noto Sans JP', sans-serif;
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--fb);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+#app {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 16px 60px;
+}
+#app::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 10%, rgba(56,189,248,.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 30% at 80% 80%, rgba(244,114,182,.07) 0%, transparent 60%);
+  pointer-events: none;
+}
+#app::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(56,189,248,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56,189,248,.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+.wrap { width: 100%; max-width: 480px; position: relative; z-index: 1; }
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.fd { font-family: var(--fd); }
+.mt12 { margin-top: 12px; }
+.mt16 { margin-top: 16px; }
+.mt24 { margin-top: 24px; }
+.sec-title {
+  font-family: var(--fd); font-size: 11px;
+  letter-spacing: 3px; color: var(--muted); margin-bottom: 12px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px;
+}
+
+/* ── buttons ── */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 16px 20px;
+  border: none; border-radius: 14px;
+  cursor: pointer; font-family: var(--fb);
+  font-size: 17px; font-weight: 700;
+  transition: transform .12s, box-shadow .15s;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; text-align: center;
+}
+.btn:active { transform: scale(.96) !important; }
+.btn:disabled { opacity: .4; cursor: not-allowed; pointer-events: none; }
+.btn-stack { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+
+.btn-sky  { background: linear-gradient(135deg,#38bdf8,#0284c7); color:#fff; box-shadow:0 4px 18px rgba(56,189,248,.35); }
+.btn-sky:hover  { box-shadow:0 6px 26px rgba(56,189,248,.5); transform:translateY(-1px); }
+.btn-pink { background: linear-gradient(135deg,#f472b6,#be185d); color:#fff; box-shadow:0 4px 18px rgba(244,114,182,.35); }
+.btn-pink:hover { box-shadow:0 6px 26px rgba(244,114,182,.5); transform:translateY(-1px); }
+.btn-ghost {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--muted); font-size:14px; padding:12px 20px;
+}
+.btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+.btn-back {
+  background: none; border: none; cursor: pointer;
+  color: var(--muted); font-size: 13px; font-family: var(--fb);
+  display: flex; align-items: center; gap: 4px;
+  padding: 6px 0; margin-bottom: 12px;
+  transition: color .15s;
+}
+.btn-back:hover { color: var(--accent); }
+
+/* ── input ── */
+.input-label {
+  display: block; font-family: var(--fd);
+  font-size: 11px; letter-spacing: 2px;
+  color: var(--accent); margin-bottom: 8px;
+}
+.input-field {
+  width: 100%; padding: 14px 16px;
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 12px; color: var(--text);
+  font-family: var(--fb); font-size: 17px;
+  outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.input-field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,.15); }
+.input-field::placeholder { color: var(--muted); }
+
+/* ══ START ══ */
+.start-hero { text-align: center; padding: 32px 0 28px; }
+.start-badge {
+  display: inline-block;
+  font-family: var(--fd); font-size: 11px; letter-spacing: 3px;
+  color: var(--accent); background: rgba(56,189,248,.08);
+  border: 1px solid rgba(56,189,248,.2);
+  border-radius: 99px; padding: 4px 14px; margin-bottom: 14px;
+}
+.start-title {
+  font-family: var(--fd);
+  font-size: clamp(34px,9vw,56px);
+  line-height: 1.05;
+  background: linear-gradient(135deg,var(--accent) 0%,var(--hot) 50%,var(--gold) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: titlePulse 4s ease-in-out infinite alternate;
+}
+@keyframes titlePulse {
+  from { filter: drop-shadow(0 0 16px rgba(56,189,248,.3)); }
+  to   { filter: drop-shadow(0 0 32px rgba(244,114,182,.45)); }
+}
+.start-desc { margin-top: 8px; font-size: 13px; color: var(--muted); letter-spacing: 1px; }
+.range-badge {
+  display: inline-block; margin-top: 10px;
+  font-family: var(--fd); font-size: 11px; letter-spacing: 2px;
+  color: var(--gold); background: rgba(251,191,36,.08);
+  border: 1px solid rgba(251,191,36,.25);
+  border-radius: 99px; padding: 3px 12px;
+}
+
+/* ══ LEVEL SELECT ══ */
+.level-list { display: flex; flex-direction: column; gap: 12px; }
+.level-card {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 18px 20px;
+  cursor: pointer; transition: border-color .2s, transform .15s, box-shadow .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.level-card:hover {
+  border-color: var(--accent); transform: translateX(5px);
+  box-shadow: -4px 0 0 var(--accent), 0 0 20px rgba(56,189,248,.15);
+}
+.level-icon {
+  width:46px; height:46px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--fd); font-size:18px; flex-shrink:0;
+}
+.lv1 { background:rgba(56,189,248,.12); color:var(--accent); border:1px solid rgba(56,189,248,.25); }
+.lv2 { background:rgba(244,114,182,.12); color:var(--hot);   border:1px solid rgba(244,114,182,.25); }
+.lv3 { background:rgba(251,191,36,.12);  color:var(--gold);  border:1px solid rgba(251,191,36,.25); }
+.level-info h3 { font-size:16px; font-weight:700; margin-bottom:3px; }
+.level-info p  { font-size:12px; color:var(--muted); line-height:1.4; }
+.level-arrow   { color:var(--muted); font-size:18px; flex-shrink:0; margin-left:auto; }
+
+/* ══ QUIZ ══ */
+.quiz-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px; gap: 8px;
+}
+.quiz-progress  { font-family:var(--fd); font-size:13px; color:var(--muted); }
+.quiz-score-disp{ font-family:var(--fd); font-size:14px; color:var(--gold); }
+.quiz-user      { font-size:12px; color:var(--muted); max-width:90px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.timer-block { margin-bottom: 18px; }
+.timer-row { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:5px; }
+.timer-label { font-family:var(--fd); font-size:10px; letter-spacing:2px; color:var(--muted); }
+.timer-num   { font-family:var(--fd); font-size:32px; line-height:1; transition:color .25s; }
+.t-safe   { color: var(--green); }
+.t-warn   { color: var(--gold); }
+.t-danger { color: var(--red); animation: timerShake .15s ease-in-out infinite alternate; }
+@keyframes timerShake { from{transform:translateX(-1px);} to{transform:translateX(1px);} }
+.bar-bg   { height:7px; background:var(--border); border-radius:99px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:99px; transition:width .1s linear, background-color .3s; }
+.bar-safe   { background: linear-gradient(90deg,var(--green),#059669); }
+.bar-warn   { background: linear-gradient(90deg,var(--gold),#b45309); }
+.bar-danger { background: linear-gradient(90deg,var(--red),#b91c1c); }
+
+.question-card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:22px; padding:28px 20px;
+  text-align:center; margin-bottom:18px;
+  min-height:110px; display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+  animation: slideIn .25s ease-out;
+}
+@keyframes slideIn { from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
+.question-card::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(56,189,248,.06),transparent 60%);
+  pointer-events:none;
+}
+.question-text {
+  font-family:var(--fd); font-size:clamp(22px,6vw,38px);
+  background:linear-gradient(135deg,#fff 20%,var(--accent) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  line-height:1.3; word-break:break-all; position:relative; z-index:1;
+}
+
+.choices-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-bottom:14px; }
+.choice-btn {
+  padding:16px 8px; border-radius:14px;
+  border:1.5px solid var(--border); background:var(--card); color:var(--text);
+  font-family:var(--fb); font-size:15px; font-weight:700;
+  cursor:pointer; transition:border-color .15s, background .15s, transform .1s, box-shadow .15s;
+  min-height:60px; width:100%; text-align:center; line-height:1.3; word-break:break-all;
+  -webkit-tap-highlight-color:transparent; user-select:none;
+}
+.choice-btn:hover:not(:disabled) { border-color:var(--accent); background:rgba(56,189,248,.07); transform:translateY(-2px); box-shadow:0 4px 14px rgba(56,189,248,.2); }
+.choice-btn:disabled { cursor:not-allowed; }
+.choice-btn.correct { border-color:var(--green)!important; background:rgba(52,211,153,.13)!important; color:var(--green)!important; animation:correctBounce .35s ease; }
+.choice-btn.wrong   { border-color:var(--red)!important;   background:rgba(248,113,113,.12)!important; color:var(--red)!important;   animation:wrongJolt .3s ease; }
+.choice-btn.reveal  { border-color:rgba(52,211,153,.4)!important; color:var(--green)!important; background:rgba(52,211,153,.05)!important; }
+@keyframes correctBounce { 0%{transform:scale(1);} 35%{transform:scale(1.06);} 70%{transform:scale(.98);} 100%{transform:scale(1);} }
+@keyframes wrongJolt     { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-6px);} 60%{transform:translateX(6px);} }
+
+.feedback-row {
+  height:30px; display:flex; align-items:center; justify-content:center; gap:8px;
+  font-family:var(--fd); font-size:15px; margin-bottom:4px;
+}
+.fb-correct { color:var(--green); }
+.fb-wrong   { color:var(--red); }
+
+/* ══ RESULT ══ */
+.result-hero { text-align:center; padding:28px 24px 24px; position:relative; overflow:hidden; }
+.result-hero::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(251,191,36,.07),transparent 65%);
+  pointer-events:none;
+}
+.result-player      { font-family:var(--fd); font-size:11px; letter-spacing:3px; color:var(--muted); margin-bottom:6px; }
+.result-score-big   {
+  font-family:var(--fd); font-size:clamp(52px,14vw,80px);
+  background:linear-gradient(135deg,var(--gold),#f59e0b);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  line-height:1; margin-bottom:4px;
+  animation:popIn .5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn { from{opacity:0;transform:scale(.6);} to{opacity:1;transform:scale(1);} }
+.result-score-label { font-size:13px; color:var(--muted); margin-bottom:22px; }
+.result-stats { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.result-stat { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 18px; text-align:center; flex:1; min-width:80px; max-width:130px; }
+.result-stat-n { font-family:var(--fd); font-size:22px; color:var(--accent); margin-bottom:2px; }
+.result-stat-l { font-size:11px; color:var(--muted); }
+
+.log-list { display:flex; flex-direction:column; gap:8px; }
+.log-item { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:11px 14px; display:flex; align-items:center; gap:10px; font-size:13px; }
+.log-item.ok { border-left:3px solid var(--green); }
+.log-item.ng { border-left:3px solid var(--red); }
+.log-icon { font-size:16px; flex-shrink:0; }
+.log-body { flex:1; min-width:0; }
+.log-q    { font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.log-ans  { font-size:12px; color:var(--muted); margin-top:2px; }
+.log-pts  { font-family:var(--fd); font-size:12px; color:var(--gold); flex-shrink:0; }
+
+/* ══ LEADERBOARD ══ */
+.rank-list { display:flex; flex-direction:column; gap:8px; }
+.rank-row {
+  background:var(--card); border:1px solid var(--border); border-radius:13px;
+  padding:13px 16px; display:flex; align-items:center; gap:12px;
+}
+.rank-row.me { border-color:var(--gold); background:rgba(251,191,36,.04); box-shadow:0 0 18px rgba(251,191,36,.12); }
+.rank-n { font-family:var(--fd); font-size:15px; width:28px; text-align:center; flex-shrink:0; }
+.r1 .rank-n { color:#ffd700; } .r2 .rank-n { color:#c0c0c0; } .r3 .rank-n { color:#cd7f32; }
+.rank-name  { flex:1; font-size:15px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rank-score { font-family:var(--fd); font-size:15px; color:var(--gold); flex-shrink:0; }
+.rank-date  { font-size:11px; color:var(--muted); flex-shrink:0; }
+.you-tag    { font-size:10px; background:var(--gold); color:#000; font-weight:900; padding:2px 6px; border-radius:6px; flex-shrink:0; }
+
+/* ── modal ── */
+.modal-overlay {
+  position:fixed; inset:0; z-index:200;
+  background:rgba(0,0,0,.75); backdrop-filter:blur(5px);
+  display:none; align-items:center; justify-content:center; padding:20px;
+}
+.modal-overlay.open { display:flex; }
+.modal-box {
+  background:var(--card); border:1px solid var(--border); border-radius:20px;
+  padding:28px; max-width:440px; width:100%;
+  animation:popIn .3s ease-out; max-height:88vh; overflow-y:auto;
+}
+.modal-title { font-family:var(--fd); font-size:17px; color:var(--accent); margin-bottom:14px; }
+.modal-body  { font-size:14px; color:var(--muted); line-height:1.85; margin-bottom:20px; }
+.modal-body b { color:var(--text); }
+
+/* 三角比テーブル */
+.trig-table { width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; }
+.trig-table th {
+  font-family:var(--fd); font-size:10px; letter-spacing:1px;
+  color:var(--accent); padding:5px 4px; border-bottom:1px solid var(--border); text-align:center;
+}
+.trig-table td { padding:6px 4px; border-bottom:1px solid rgba(30,45,69,.5); text-align:center; }
+.trig-table tr:last-child td { border-bottom:none; }
+.trig-table .deg { color:var(--muted); font-size:11px; }
+.trig-table .pos { color:var(--text); }
+.trig-table .neg { color:var(--hot); }
+.trig-table .zer { color:var(--muted); }
+.trig-table .und { color:var(--muted); font-size:11px; }
+
+.loading { text-align:center; padding:40px 0; color:var(--muted); font-family:var(--fd); font-size:13px; letter-spacing:2px; animation:blink 1.4s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:.25;} }
+.empty { text-align:center; padding:40px 0; color:var(--muted); font-size:14px; }
+
+@media(max-width:360px){
+  .choices-grid { grid-template-columns:1fr; }
+  .choice-btn { font-size:14px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="wrap">
+
+  <!-- ══ START ══ -->
+  <div id="screen-start" class="screen active">
+    <div class="start-hero">
+      <div class="start-badge">HIGH SCHOOL MATH</div>
+      <div class="start-title">瞬殺<br>三角比</div>
+      <div class="start-desc">三角比の値を瞬時に判断するスピードゲーム</div>
+      <div class="range-badge">0° 〜 180°</div>
+    </div>
+    <label class="input-label" for="username-input">PLAYER NAME</label>
+    <input id="username-input" class="input-field" placeholder="ユーザーネームを入力" maxlength="20">
+    <div class="btn-stack">
+      <button class="btn btn-sky"   id="btn-practice"        disabled>📚 練習モード</button>
+      <button class="btn btn-pink"  id="btn-production"      disabled>🏆 本番モード</button>
+      <button class="btn btn-ghost" id="btn-rules">❓ ルール説明</button>
+      <button class="btn btn-ghost" id="btn-leaderboard-top">🏅 ランキング</button>
+    </div>
+  </div>
+
+  <!-- ══ LEVEL SELECT ══ -->
+  <div id="screen-level" class="screen">
+    <button class="btn-back" id="back-from-level">← 戻る</button>
+    <div class="card mt12">
+      <div class="sec-title">PRACTICE MODE — LEVEL SELECT</div>
+      <div class="level-list">
+        <div class="level-card" data-level="1">
+          <div class="level-icon lv1">1</div>
+          <div class="level-info">
+            <h3>レベル 1</h3>
+            <p>三角比 → 値　例：sin150° → 1/2</p>
+          </div>
+          <span class="level-arrow">›</span>
+        </div>
+        <div class="level-card" data-level="2">
+          <div class="level-icon lv2">2</div>
+          <div class="level-info">
+            <h3>レベル 2</h3>
+            <p>値・逆引き　例：cos150°の値は？→ −√3/2</p>
+          </div>
+          <span class="level-arrow">›</span>
+        </div>
+        <div class="level-card" data-level="3">
+          <div class="level-icon lv3">3</div>
+          <div class="level-info">
+            <h3>レベル 3</h3>
+            <p>Lv1 と Lv2 をランダムに出題</p>
+          </div>
+          <span class="level-arrow">›</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ QUIZ ══ -->
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-topbar">
+      <div class="quiz-progress fd" id="q-progress">1 / 10</div>
+      <div class="quiz-user" id="q-username"></div>
+      <div class="quiz-score-disp fd" id="q-score">⭐ 0</div>
+    </div>
+    <div class="timer-block">
+      <div class="timer-row">
+        <span class="timer-label">TIME</span>
+        <span class="timer-num t-safe fd" id="timer-num">7.0</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill bar-safe" id="timer-bar" style="width:100%"></div></div>
+    </div>
+    <div class="question-card" id="question-card">
+      <div class="question-text" id="question-text"></div>
+    </div>
+    <div class="feedback-row" id="feedback-row"></div>
+    <div class="choices-grid" id="choices-grid"></div>
+  </div>
+
+  <!-- ══ RESULT ══ -->
+  <div id="screen-result" class="screen">
+    <div class="card">
+      <div class="result-hero">
+        <div class="result-player" id="result-player"></div>
+        <div class="result-score-big" id="result-score-big"></div>
+        <div class="result-score-label">TOTAL SCORE</div>
+        <div class="result-stats" id="result-stats"></div>
+      </div>
+    </div>
+    <div class="mt16">
+      <div class="sec-title">RESULT LOG</div>
+      <div class="log-list" id="log-list"></div>
+    </div>
+    <div id="result-ranking-wrap" class="mt16" style="display:none">
+      <div class="sec-title">🏆 RANKING</div>
+      <div class="rank-list" id="result-rank-list"></div>
+    </div>
+    <div class="btn-stack mt24">
+      <button class="btn btn-sky"   id="btn-retry">🔄 もう一度挑戦</button>
+      <button class="btn btn-ghost" id="btn-home">🏠 ホームへ戻る</button>
+    </div>
+  </div>
+
+  <!-- ══ LEADERBOARD ══ -->
+  <div id="screen-leaderboard" class="screen">
+    <button class="btn-back" id="back-from-lb">← 戻る</button>
+    <div class="card mt12">
+      <div class="sec-title">🏆 LEADERBOARD</div>
+      <div id="lb-content"><div class="loading">LOADING...</div></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══ RULES MODAL ══ -->
+<div class="modal-overlay" id="rules-modal">
+  <div class="modal-box">
+    <div class="modal-title">📖 ルール説明</div>
+    <div class="modal-body">
+      <b>■ 出題範囲</b><br>
+      sin・cos・tan の 0°〜180°（tan90° は除く）<br><br>
+      <b>■ 問題形式</b><br>
+      三角比と値を結びつける 4択・全10問を出題します。<br><br>
+      <b>■ 制限時間</b><br>
+      1問につき <b>7秒</b>。時間切れは不正解です。<br><br>
+      <b>■ スコア計算</b><br>
+      正解：<b>100 + 残り時間 × 10</b>（最大170点）<br>
+      不正解・時間切れ：<b>0点</b><br><br>
+      <b>■ レベル</b><br>
+      Lv1：三角比→値　Lv2：値・逆引き　Lv3：混合<br><br>
+      <b>■ 三角比の値（0°〜180°）</b>
+      <table class="trig-table">
+        <thead><tr><th>θ</th><th>sin θ</th><th>cos θ</th><th>tan θ</th></tr></thead>
+        <tbody>
+          <tr><td class="deg">0°</td>  <td class="zer">0</td>      <td class="pos">1</td>       <td class="zer">0</td></tr>
+          <tr><td class="deg">30°</td> <td class="pos">1/2</td>    <td class="pos">√3/2</td>    <td class="pos">1/√3</td></tr>
+          <tr><td class="deg">45°</td> <td class="pos">√2/2</td>   <td class="pos">√2/2</td>    <td class="pos">1</td></tr>
+          <tr><td class="deg">60°</td> <td class="pos">√3/2</td>   <td class="pos">1/2</td>     <td class="pos">√3</td></tr>
+          <tr><td class="deg">90°</td> <td class="pos">1</td>      <td class="zer">0</td>        <td class="und">−</td></tr>
+          <tr><td class="deg">120°</td><td class="pos">√3/2</td>   <td class="neg">−1/2</td>   <td class="neg">−√3</td></tr>
+          <tr><td class="deg">135°</td><td class="pos">√2/2</td>   <td class="neg">−√2/2</td>  <td class="neg">−1</td></tr>
+          <tr><td class="deg">150°</td><td class="pos">1/2</td>    <td class="neg">−√3/2</td>  <td class="neg">−1/√3</td></tr>
+          <tr><td class="deg">180°</td><td class="zer">0</td>      <td class="neg">−1</td>      <td class="zer">0</td></tr>
+        </tbody>
+      </table>
+      <br>
+      <b>■ ランキング</b><br>
+      本番モードのスコアが全プレイヤーで共有されます。
+    </div>
+    <button class="btn btn-ghost" id="close-rules">閉じる</button>
+  </div>
+</div>
+
+<script>
+/* =======================================================
+   問題データ（0°〜180°）
+======================================================= */
+
+// ── Level1: 三角比 → 値 ──
+const L1_POOL = [
+  // sin（0°〜180°はすべて 0以上）
+  { q:"sin 0°",    a:"0" },
+  { q:"sin 30°",   a:"1/2" },
+  { q:"sin 45°",   a:"√2/2" },
+  { q:"sin 60°",   a:"√3/2" },
+  { q:"sin 90°",   a:"1" },
+  { q:"sin 120°",  a:"√3/2" },
+  { q:"sin 135°",  a:"√2/2" },
+  { q:"sin 150°",  a:"1/2" },
+  { q:"sin 180°",  a:"0" },
+  // cos（0°で1、180°で−1 まで単調減少）
+  { q:"cos 0°",    a:"1" },
+  { q:"cos 30°",   a:"√3/2" },
+  { q:"cos 45°",   a:"√2/2" },
+  { q:"cos 60°",   a:"1/2" },
+  { q:"cos 90°",   a:"0" },
+  { q:"cos 120°",  a:"−1/2" },
+  { q:"cos 135°",  a:"−√2/2" },
+  { q:"cos 150°",  a:"−√3/2" },
+  { q:"cos 180°",  a:"−1" },
+  // tan（tan90°は除く）
+  { q:"tan 0°",    a:"0" },
+  { q:"tan 30°",   a:"1/√3" },
+  { q:"tan 45°",   a:"1" },
+  { q:"tan 60°",   a:"√3" },
+  { q:"tan 120°",  a:"−√3" },
+  { q:"tan 135°",  a:"−1" },
+  { q:"tan 150°",  a:"−1/√3" },
+  { q:"tan 180°",  a:"0" },
+];
+
+// Level1 の選択肢プール（全ユニーク値）
+const L1_VALUES = [
+  "0", "1/2", "√2/2", "√3/2", "1",
+  "−1/2", "−√2/2", "−√3/2", "−1",
+  "1/√3", "√3", "−1/√3", "−√3"
+];
+
+// ── Level2: 値→三角比 or 三角比の値を問う問題（正解が一意のものだけ）──
+// cosは0°〜180°で単調減少なので各値が一意の角度に対応 → cos系は全問出題可
+// sinは対称性があるため「sin30°またはsin150°」のような形で出題
+// tanは各角度で一意
+const L2_POOL = [
+  // ── cos の値（一意に角度が決まる）──
+  { q:"cos 0° の値は？",    a:"1",      d:["0","−1","√3/2","1/2"] },
+  { q:"cos 30° の値は？",   a:"√3/2",   d:["1/2","√2/2","−√3/2","1"] },
+  { q:"cos 45° の値は？",   a:"√2/2",   d:["1/2","√3/2","−√2/2","1"] },
+  { q:"cos 60° の値は？",   a:"1/2",    d:["√3/2","0","−1/2","√2/2"] },
+  { q:"cos 90° の値は？",   a:"0",      d:["1","−1","1/2","√2/2"] },
+  { q:"cos 120° の値は？",  a:"−1/2",   d:["1/2","0","−√3/2","−√2/2"] },
+  { q:"cos 135° の値は？",  a:"−√2/2",  d:["−1/2","−√3/2","√2/2","−1"] },
+  { q:"cos 150° の値は？",  a:"−√3/2",  d:["−1/2","−√2/2","√3/2","−1"] },
+  { q:"cos 180° の値は？",  a:"−1",     d:["0","−√3/2","−√2/2","−1/2"] },
+
+  // ── tan（tan90°除く・各角度で一意）──
+  { q:"tan 0° の値は？",    a:"0",      d:["1","−1","1/√3","√3"] },
+  { q:"tan 30° の値は？",   a:"1/√3",   d:["√3","−1/√3","1","0"] },
+  { q:"tan 45° の値は？",   a:"1",      d:["√3","1/√3","−1","0"] },
+  { q:"tan 60° の値は？",   a:"√3",     d:["1/√3","−√3","1","√2/2"] },
+  { q:"tan 120° の値は？",  a:"−√3",    d:["√3","−1/√3","−1","1/√3"] },
+  { q:"tan 135° の値は？",  a:"−1",     d:["1","−√3","−1/√3","√3"] },
+  { q:"tan 150° の値は？",  a:"−1/√3",  d:["1/√3","−√3","−1","√3"] },
+  { q:"tan 180° の値は？",  a:"0",      d:["1","−1","1/√3","√3"] },
+
+  // ── sin（対称性があるため角度をペアで明示）──
+  { q:"sin 30° / sin 150° の値は？", a:"1/2",   d:["√2/2","√3/2","1","0"] },
+  { q:"sin 45° / sin 135° の値は？", a:"√2/2",  d:["1/2","√3/2","1","0"] },
+  { q:"sin 60° / sin 120° の値は？", a:"√3/2",  d:["1/2","√2/2","1","0"] },
+  { q:"sin 90° の値は？",             a:"1",     d:["0","1/2","√2/2","√3/2"] },
+  { q:"sin 0° / sin 180° の値は？",  a:"0",     d:["1","1/2","√2/2","√3/2"] },
+
+  // ── 逆引き（値→どの三角比か・一意に決まるもの）──
+  { q:"値が −1 になる三角比は？",      a:"cos 180°", d:["sin 180°","tan 180°","cos 90°","sin 90°"] },
+  { q:"値が −√3 になる三角比は？",     a:"tan 120°", d:["tan 60°","cos 120°","tan 150°","sin 120°"] },
+  { q:"値が −1/√3 になる三角比は？",   a:"tan 150°", d:["tan 30°","cos 150°","tan 120°","sin 150°"] },
+  { q:"値が −√3/2 になる三角比は？",   a:"cos 150°", d:["sin 150°","cos 30°","cos 120°","tan 150°"] },
+  { q:"値が −1/2 になる三角比は？",    a:"cos 120°", d:["sin 120°","cos 60°","tan 120°","cos 150°"] },
+  { q:"値が −√2/2 になる三角比は？",   a:"cos 135°", d:["sin 135°","cos 45°","tan 135°","cos 150°"] },
+  { q:"値が √3 になる三角比は？",      a:"tan 60°",  d:["tan 120°","sin 60°","cos 60°","tan 45°"] },
+  { q:"値が 1/√3 になる三角比は？",    a:"tan 30°",  d:["tan 150°","sin 30°","cos 30°","tan 45°"] },
+  { q:"値が −√3 になる三角比は？",     a:"tan 120°", d:["tan 60°","cos 120°","tan 150°","sin 120°"] },
+];
+
+/* =======================================================
+   ユーティリティ
+======================================================= */
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function makeL1() {
+  const entry = L1_POOL[Math.floor(Math.random() * L1_POOL.length)];
+  const dist  = shuffle(L1_VALUES.filter(v => v !== entry.a)).slice(0, 3);
+  return { question: entry.q, answer: entry.a, choices: shuffle([entry.a, ...dist]) };
+}
+
+function makeL2() {
+  const entry = L2_POOL[Math.floor(Math.random() * L2_POOL.length)];
+  const dist  = shuffle(entry.d).slice(0, 3);
+  return { question: entry.q, answer: entry.a, choices: shuffle([entry.a, ...dist]) };
+}
+
+function generateQuestions(mode, level) {
+  const qs = [];
+  let lastQ = "";
+  for (let i = 0; i < 10; i++) {
+    let q, attempts = 0;
+    do {
+      if (mode === "practice" && level === 1)      q = makeL1();
+      else if (mode === "practice" && level === 2) q = makeL2();
+      else q = Math.random() < .5 ? makeL1() : makeL2();
+      attempts++;
+    } while (q.question === lastQ && attempts < 10);
+    lastQ = q.question;
+    qs.push(q);
+  }
+  return qs;
+}
+
+function calcScore(correct, timeLeft) {
+  if (!correct) return 0;
+  return 100 + Math.floor(timeLeft * 10);
+}
+
+/* =======================================================
+   ストレージ（ランキング永続化）
+======================================================= */
+const LB_KEY = "shunsetsu_lb_v2";
+
+async function loadBoard() {
+  try {
+    const r = await window.storage.get(LB_KEY, true);
+    return r ? JSON.parse(r.value) : [];
+  } catch { return []; }
+}
+
+async function saveEntry(entry) {
+  try {
+    const board = await loadBoard();
+    board.push(entry);
+    board.sort((a, b) => b.score - a.score || a.totalTime - b.totalTime);
+    await window.storage.set(LB_KEY, JSON.stringify(board), true);
+    return board;
+  } catch { return []; }
+}
+
+/* =======================================================
+   アプリ状態
+======================================================= */
+const state = {
+  username: "",
+  mode: "",
+  level: 1,
+  questions: [],
+  idx: 0,
+  score: 0,
+  results: [],
+  timerInterval: null,
+  timeLeft: 7,
+  answered: false,
+  startTime: 0,
+};
+const TIME_LIMIT = 7;
+
+/* =======================================================
+   画面切替
+======================================================= */
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+/* =======================================================
+   クイズ制御
+======================================================= */
+function startQuiz(mode, level) {
+  state.mode      = mode;
+  state.level     = level;
+  state.questions = generateQuestions(mode, level);
+  state.idx       = 0;
+  state.score     = 0;
+  state.results   = [];
+  showScreen("quiz");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  state.answered = false;
+  const q = state.questions[state.idx];
+
+  document.getElementById("q-progress").textContent = `${state.idx + 1} / ${state.questions.length}`;
+  document.getElementById("q-username").textContent  = `👤 ${state.username}`;
+  document.getElementById("q-score").textContent     = `⭐ ${state.score}`;
+
+  // 問題カードアニメーションリセット
+  const card = document.getElementById("question-card");
+  card.style.animation = "none";
+  void card.offsetHeight;
+  card.style.animation = "";
+  document.getElementById("question-text").textContent = q.question;
+  document.getElementById("feedback-row").innerHTML = "";
+
+  // 選択肢
+  const grid = document.getElementById("choices-grid");
+  grid.innerHTML = "";
+  q.choices.forEach(c => {
+    const btn = document.createElement("button");
+    btn.className   = "choice-btn";
+    btn.textContent = c;
+    btn.addEventListener("click", () => handleChoice(c));
+    grid.appendChild(btn);
+  });
+
+  // タイマー
+  state.timeLeft  = TIME_LIMIT;
+  state.startTime = Date.now();
+  updateTimerUI(TIME_LIMIT);
+  state.timerInterval = setInterval(tickTimer, 100);
+}
+
+function tickTimer() {
+  const elapsed = (Date.now() - state.startTime) / 1000;
+  const left    = Math.max(0, TIME_LIMIT - elapsed);
+  state.timeLeft = left;
+  updateTimerUI(left);
+  if (left <= 0) { clearTimer(); handleTimeout(); }
+}
+
+function updateTimerUI(left) {
+  const numEl = document.getElementById("timer-num");
+  const barEl = document.getElementById("timer-bar");
+  numEl.textContent = left.toFixed(1);
+  barEl.style.width = ((left / TIME_LIMIT) * 100) + "%";
+  const tcls = left > 4 ? "t-safe"    : left > 2 ? "t-warn"    : "t-danger";
+  const bcls = left > 4 ? "bar-safe"  : left > 2 ? "bar-warn"  : "bar-danger";
+  numEl.className = "timer-num fd " + tcls;
+  barEl.className = "bar-fill " + bcls;
+}
+
+function clearTimer() {
+  if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+}
+
+function handleTimeout() {
+  if (state.answered) return;
+  state.answered = true;
+  const q = state.questions[state.idx];
+  state.results.push({ question: q.question, answer: q.answer, selected: null, correct: false, pts: 0, time: TIME_LIMIT });
+  showFeedback(false, 0, q.answer);
+  revealAnswer(q.answer);
+  setTimeout(advance, 1100);
+}
+
+function handleChoice(choice) {
+  if (state.answered) return;
+  clearTimer();
+  state.answered = true;
+
+  const elapsed = (Date.now() - state.startTime) / 1000;
+  const tLeft   = Math.max(0, TIME_LIMIT - elapsed);
+  const q       = state.questions[state.idx];
+  const correct = (choice === q.answer);
+  const pts     = calcScore(correct, tLeft);
+
+  state.score += pts;
+  state.results.push({ question: q.question, answer: q.answer, selected: choice, correct, pts, time: elapsed });
+  document.getElementById("q-score").textContent = `⭐ ${state.score}`;
+  showFeedback(correct, pts, q.answer);
+  highlightChoices(choice, q.answer);
+  setTimeout(advance, 950);
+}
+
+function showFeedback(correct, pts, correctAnswer) {
+  document.getElementById("feedback-row").innerHTML = correct
+    ? `<span class="fb-correct">✨ 正解！ +${pts}pt</span>`
+    : `<span class="fb-wrong">✗ 不正解 — ${correctAnswer}</span>`;
+}
+
+function highlightChoices(selected, correct) {
+  document.querySelectorAll(".choice-btn").forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === correct && btn.textContent !== selected) btn.classList.add("reveal");
+    if (btn.textContent === selected) btn.classList.add(selected === correct ? "correct" : "wrong");
+  });
+}
+
+function revealAnswer(correct) {
+  document.querySelectorAll(".choice-btn").forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === correct) btn.classList.add("reveal");
+  });
+}
+
+function advance() {
+  state.idx++;
+  if (state.idx >= state.questions.length) finishQuiz();
+  else renderQuestion();
+}
+
+/* =======================================================
+   終了・結果
+======================================================= */
+async function finishQuiz() {
+  clearTimer();
+  showScreen("result");
+  renderResult();
+
+  if (state.mode === "production") {
+    const totalTime = state.results.reduce((s, r) => s + r.time, 0);
+    const entry = {
+      username:      state.username,
+      score:         state.score,
+      correct_count: state.results.filter(r => r.correct).length,
+      totalTime,
+      played_at:     new Date().toISOString(),
+    };
+    const board = await saveEntry(entry);
+    const rank  = board.findIndex(r =>
+      r.username === entry.username &&
+      r.score    === entry.score &&
+      Math.abs(r.totalTime - entry.totalTime) < 0.5
+    ) + 1;
+    renderRanking(board, rank);
+  }
+}
+
+function renderResult() {
+  const correct   = state.results.filter(r => r.correct).length;
+  const totalTime = state.results.reduce((s, r) => s + r.time, 0);
+
+  document.getElementById("result-player").textContent    = `PLAYER: ${state.username}`;
+  document.getElementById("result-score-big").textContent = state.score;
+  document.getElementById("result-stats").innerHTML = `
+    <div class="result-stat">
+      <div class="result-stat-n">${correct}/${state.results.length}</div>
+      <div class="result-stat-l">正解数</div>
+    </div>
+    <div class="result-stat">
+      <div class="result-stat-n">${totalTime.toFixed(1)}s</div>
+      <div class="result-stat-l">合計時間</div>
+    </div>
+  `;
+
+  document.getElementById("log-list").innerHTML = state.results.map((r, i) => `
+    <div class="log-item ${r.correct ? "ok" : "ng"}">
+      <span class="log-icon">${r.correct ? "✅" : "❌"}</span>
+      <div class="log-body">
+        <div class="log-q">${i + 1}. ${escHtml(r.question)}</div>
+        <div class="log-ans">${
+          r.selected
+            ? `あなた: ${escHtml(r.selected)}${!r.correct ? ` → 正解: ${escHtml(r.answer)}` : ""}`
+            : `時間切れ → 正解: ${escHtml(r.answer)}`
+        }</div>
+      </div>
+      <div class="log-pts">${r.pts > 0 ? `+${r.pts}` : "－"}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("result-ranking-wrap").style.display = "none";
+}
+
+function renderRanking(board, myRank) {
+  document.getElementById("result-ranking-wrap").style.display = "block";
+  const medals  = ["🥇","🥈","🥉"];
+  document.getElementById("result-rank-list").innerHTML = board.slice(0, 5).map((row, i) => {
+    const isMe = (row.username === state.username && row.score === state.score);
+    return `
+      <div class="rank-row r${i+1} ${isMe ? "me" : ""}">
+        <div class="rank-n">${medals[i] ?? i + 1}</div>
+        <div class="rank-name">${escHtml(row.username)}</div>
+        ${isMe ? '<span class="you-tag">YOU</span>' : ""}
+        <div class="rank-score">${row.score}</div>
+        <div class="rank-date">${fmtDate(row.played_at)}</div>
+      </div>
+    `;
+  }).join("");
+
+  if (myRank) {
+    document.getElementById("result-stats").innerHTML += `
+      <div class="result-stat">
+        <div class="result-stat-n">#${myRank}</div>
+        <div class="result-stat-l">順位</div>
+      </div>
+    `;
+  }
+}
+
+async function renderLeaderboard() {
+  document.getElementById("lb-content").innerHTML = '<div class="loading">LOADING...</div>';
+  const board = await loadBoard();
+  if (!board.length) {
+    document.getElementById("lb-content").innerHTML = '<div class="empty">まだ記録がありません</div>';
+    return;
+  }
+  const medals = ["🥇","🥈","🥉"];
+  document.getElementById("lb-content").innerHTML = `
+    <div class="rank-list">
+      ${board.map((row, i) => `
+        <div class="rank-row r${i+1}">
+          <div class="rank-n">${medals[i] ?? i + 1}</div>
+          <div class="rank-name">${escHtml(row.username)}</div>
+          <div class="rank-score">${row.score}</div>
+          <div class="rank-date">${fmtDate(row.played_at)}</div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+/* =======================================================
+   イベント登録
+======================================================= */
+const usernameInput = document.getElementById("username-input");
+
+usernameInput.addEventListener("input", () => {
+  const ok = usernameInput.value.trim().length > 0;
+  document.getElementById("btn-practice").disabled   = !ok;
+  document.getElementById("btn-production").disabled = !ok;
+});
+
+document.getElementById("btn-practice").addEventListener("click", () => {
+  state.username = usernameInput.value.trim();
+  showScreen("level");
+});
+
+document.getElementById("btn-production").addEventListener("click", () => {
+  state.username = usernameInput.value.trim();
+  startQuiz("production", 3);
+});
+
+document.querySelectorAll(".level-card").forEach(card => {
+  card.addEventListener("click", () => startQuiz("practice", parseInt(card.dataset.level)));
+});
+
+document.getElementById("back-from-level").addEventListener("click", () => showScreen("start"));
+document.getElementById("back-from-lb").addEventListener("click",    () => showScreen("start"));
+
+document.getElementById("btn-leaderboard-top").addEventListener("click", () => {
+  showScreen("leaderboard");
+  renderLeaderboard();
+});
+
+document.getElementById("btn-retry").addEventListener("click", () => startQuiz(state.mode, state.level));
+document.getElementById("btn-home").addEventListener("click",  () => showScreen("start"));
+
+document.getElementById("btn-rules").addEventListener("click", () => {
+  document.getElementById("rules-modal").classList.add("open");
+});
+document.getElementById("close-rules").addEventListener("click", () => {
+  document.getElementById("rules-modal").classList.remove("open");
+});
+document.getElementById("rules-modal").addEventListener("click", e => {
+  if (e.target === document.getElementById("rules-modal"))
+    document.getElementById("rules-modal").classList.remove("open");
+});
+</script>
+</body>
+</html>
