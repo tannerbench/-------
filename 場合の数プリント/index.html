@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>場合の数 完全攻略プリント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+:root{
+  --ink:#1e293b;
+  --sub:#64748b;
+  --line:#cbd5e1;
+  --accent:#1e40af;
+  --accent2:#0891b2;
+  --soft:#eef2ff;
+  --soft2:#ecfeff;
+  --warn:#b45309;
+  --warnbg:#fffbeb;
+  --paper:#ffffff;
+  --bg:#dbe1ea;
+  --fb:'Noto Sans JP',sans-serif;
+  --fs:'Noto Serif JP',serif;
+}
+html{ background:var(--bg); }
+body{
+  margin:0; font-family:var(--fb); color:var(--ink);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── screen toolbar ── */
+.toolbar{
+  position:sticky; top:0; z-index:50;
+  background:var(--accent); color:#fff;
+  padding:10px 18px; display:flex; align-items:center; justify-content:space-between;
+  gap:12px; flex-wrap:wrap; font-size:13px;
+}
+.toolbar b{ font-size:14px; letter-spacing:.5px; }
+.toolbar .hint{ opacity:.85; font-size:12px; }
+.toolbar button{
+  background:#fff; color:var(--accent); border:none; border-radius:8px;
+  padding:9px 18px; font-weight:700; font-size:13px; cursor:pointer;
+  font-family:var(--fb);
+}
+.toolbar button:hover{ background:#eef2ff; }
+
+@page{ size:A4; margin:13mm 12mm; }
+
+/* ── page (A4 sheet) ── */
+.page{
+  width:210mm; min-height:297mm;
+  background:var(--paper);
+  margin:16px auto; padding:14mm 13mm;
+  box-shadow:0 4px 18px rgba(15,23,42,.18);
+  position:relative;
+}
+@media print{
+  .no-print{ display:none !important; }
+  html, body{ background:#fff; }
+  .page{
+    width:auto; min-height:auto; margin:0; padding:0;
+    box-shadow:none; page-break-after:always;
+  }
+}
+
+/* ══ COVER ══ */
+.cover-badge{
+  display:inline-block; font-size:12px; letter-spacing:3px; font-weight:700;
+  color:var(--accent); background:var(--soft); border:1px solid #c7d2fe;
+  border-radius:99px; padding:5px 16px; margin-bottom:18px;
+}
+.cover-title{
+  font-family:var(--fs); font-weight:700;
+  font-size:40px; line-height:1.3; color:var(--ink); margin:0 0 8px;
+}
+.cover-sub{ font-size:15px; color:var(--sub); margin-bottom:28px; line-height:1.8; }
+.cover-box{
+  border:1.5px solid var(--line); border-radius:12px; padding:20px 22px;
+  margin-bottom:22px; background:#f8fafc;
+}
+.cover-box h3{ font-size:14px; color:var(--accent); margin:0 0 10px; letter-spacing:1px; }
+.cover-box p, .cover-box li{ font-size:13px; line-height:1.9; color:var(--ink); margin:0; }
+.cover-box ul{ margin:0; padding-left:1.3em; }
+
+.toc-table{ width:100%; border-collapse:collapse; font-size:13px; margin-top:6px; }
+.toc-table th{
+  text-align:left; font-size:11px; letter-spacing:1px; color:var(--sub);
+  border-bottom:2px solid var(--ink); padding:6px 8px;
+}
+.toc-table td{ padding:8px 8px; border-bottom:1px solid var(--line); vertical-align:middle; }
+.toc-check{ width:26px; text-align:center; }
+.toc-check .box{ display:inline-block; width:15px; height:15px; border:1.5px solid var(--sub); border-radius:3px; }
+.toc-no{ width:34px; color:var(--accent); font-weight:700; }
+.toc-star{ color:#d97706; letter-spacing:1px; white-space:nowrap; width:100px; }
+.toc-time{ width:60px; color:var(--sub); text-align:right; }
+
+.name-row{ margin-top:26px; display:flex; gap:24px; font-size:13px; }
+.name-row div{ flex:1; border-bottom:1.3px solid var(--ink); padding-bottom:5px; color:var(--sub); }
+
+/* ══ FORMULA REFERENCE PAGE ══ */
+.ref-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:10px; }
+.ref-card{ border:1.5px solid var(--line); border-radius:10px; padding:14px 16px; background:#f8fafc; }
+.ref-card h4{ margin:0 0 8px; font-size:13px; color:var(--accent); }
+.ref-card .formula{ font-size:15px; font-weight:700; color:var(--ink); margin-bottom:6px; }
+.ref-card .note{ font-size:11.5px; color:var(--sub); line-height:1.7; }
+
+/* ══ DIVIDER ══ */
+.divider{ display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center; }
+.divider .kicker{ font-size:13px; letter-spacing:4px; color:var(--sub); margin-bottom:14px; }
+.divider .big{ font-family:var(--fs); font-size:46px; font-weight:700; color:var(--ink); }
+.divider .desc{ margin-top:18px; font-size:13px; color:var(--sub); max-width:420px; line-height:2; }
+
+/* ══ SHEET HEADER ══ */
+.sheet-head{
+  display:flex; align-items:flex-start; justify-content:space-between;
+  border-bottom:3px solid var(--ink); padding-bottom:10px; margin-bottom:14px;
+}
+.sheet-head .left{ display:flex; align-items:baseline; gap:12px; }
+.sheet-num{
+  font-family:var(--fs); font-size:15px; font-weight:700; color:#fff;
+  background:var(--accent); border-radius:6px; padding:3px 10px;
+}
+.sheet-title{ font-family:var(--fs); font-size:22px; font-weight:700; }
+.sheet-meta{ text-align:right; font-size:11.5px; color:var(--sub); line-height:1.9; }
+.stars{ color:#d97706; letter-spacing:1px; font-size:13px; }
+.fillrow{ font-size:12px; color:var(--sub); margin-top:8px; display:flex; gap:22px; }
+.fillrow span{ border-bottom:1px solid var(--sub); padding:0 4px 2px; min-width:70px; display:inline-block; }
+
+.point-box{
+  background:var(--soft); border:1px solid #c7d2fe; border-left:5px solid var(--accent);
+  border-radius:8px; padding:11px 14px; margin-bottom:16px; font-size:12.5px; line-height:1.9;
+}
+.point-box .pt-label{ font-weight:700; color:var(--accent); font-size:11px; letter-spacing:2px; margin-bottom:4px; }
+
+/* ══ PROBLEMS ══ */
+.prob{ margin-bottom:14px; page-break-inside:avoid; }
+.prob .qn{
+  display:flex; gap:8px; font-size:14px; line-height:1.85;
+}
+.prob .qn .no{ font-weight:700; color:var(--accent); flex-shrink:0; }
+.answer-space{
+  margin-top:6px; margin-left:26px;
+  border:1px dashed var(--line); border-radius:6px;
+  background:repeating-linear-gradient(#fff 0 27px, #eef1f5 27px 28px);
+}
+.space-s{ min-height:50px; }
+.space-m{ min-height:80px; }
+.space-l{ min-height:120px; }
+.space-xl{ min-height:160px; }
+
+.hint-tag{
+  display:inline-block; font-size:10.5px; color:var(--accent2); background:var(--soft2);
+  border:1px solid #a5f3fc; border-radius:5px; padding:1px 7px; margin-left:6px; vertical-align:middle;
+}
+
+/* ══ ANSWER PAGES ══ */
+.ans-title{
+  display:flex; align-items:baseline; gap:10px; border-bottom:3px solid var(--ink);
+  padding-bottom:10px; margin-bottom:16px;
+}
+.ans-title .tag{
+  font-family:var(--fs); font-size:14px; font-weight:700; color:#fff;
+  background:#334155; border-radius:6px; padding:3px 10px;
+}
+.ans-title h2{ font-family:var(--fs); font-size:20px; margin:0; }
+
+.ans-item{ margin-bottom:15px; page-break-inside:avoid; }
+.ans-item .aq{ font-size:12.5px; color:var(--sub); margin-bottom:3px; }
+.ans-item .aq .no{ font-weight:700; color:var(--accent); }
+.ans-item .sol{ font-size:12.8px; line-height:1.85; padding-left:1.1em; }
+.ans-item .final{
+  display:inline-block; margin-top:4px; font-weight:700; color:#065f46;
+  background:#ecfdf5; border:1px solid #a7f3d0; border-radius:6px; padding:2px 10px; font-size:13px;
+}
+
+sub{ font-size:.72em; }
+sup{ font-size:.72em; }
+
+.page-footer{
+  position:absolute; bottom:8mm; left:13mm; right:13mm;
+  display:flex; justify-content:space-between; font-size:10px; color:#94a3b8;
+  border-top:1px solid var(--line); padding-top:5px;
+}
+@media print{ .page-footer{ position:absolute; } }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <div><b>場合の数 完全攻略プリント</b> <span class="hint">— 国公立大学受験対応・全11回</span></div>
+  <div style="display:flex;align-items:center;gap:14px;">
+    <span class="hint">印刷は Ctrl+P（Mac: ⌘+P）→ 用紙サイズ A4 を選択してください</span>
+    <button onclick="window.print()">🖨 印刷 / PDF保存</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════ 表紙 ═══════════════════════ -->
+<div class="page">
+  <div class="cover-badge">大学入試（国公立）対応 ／ 数学A</div>
+  <h1 class="cover-title">場合の数<br>完全攻略プリント</h1>
+  <p class="cover-sub">基礎から国公立入試レベルまで、全11回で「場合の数」を体系的にマスターする問題集です。1回ずつ順番に取り組み、すべて終える頃には国公立二次・共通テストに対応できる実力が身につきます。</p>
+
+  <div class="cover-box">
+    <h3>この教材の使い方</h3>
+    <ul>
+      <li>プリントは番号順に取り組んでください。前半（1〜4）は教科書レベルの基礎固め、中盤（5〜9）は入試標準レベル、終盤（10〜11）は国公立入試の発展・総合問題です。</li>
+      <li>各回の冒頭にある「POINT」で公式・考え方を確認してから問題を解いてください。</li>
+      <li>解答・解説はすべて巻末（第Ⅱ部）にまとめてあります。必ず自力で解いてから答え合わせをしましょう。</li>
+      <li>1回あたりの目標時間を意識し、時間を計って取り組むと入試本番の感覚が身につきます。</li>
+      <li>間違えた問題には印を付け、後日「解けなかった問題だけ」を解き直してください。</li>
+    </ul>
+  </div>
+
+  <table class="toc-table">
+    <thead><tr>
+      <th class="toc-check">済</th><th class="toc-no">No.</th><th>単元</th><th class="toc-star">難易度</th><th class="toc-time">目安</th>
+    </tr></thead>
+    <tbody>
+      <tr><td class="toc-check"><span class="box"></span></td><td class="toc-no">01</td><td>集合の要素の個数</td><td class="toc-star">★☆☆☆☆</td><td class="toc-time">15分</td></tr>
+      <tr><td class="toc-check"><span class="box"></span></td><td class="toc-no">02</td><td>場合の数の基本（和の法則・積の法則）</td><td class="toc-star">★☆☆☆☆</td><td class="toc-time">15分</td></tr>
+      <tr><td class="toc-check"><span class="box"></span></td><td class="toc-no">03</td><td>順列の基本</td><td class="toc-star">★★☆☆☆</td><td class="toc-time">15分</td></tr>
+      <tr><td class="toc-check"><span class="box"></span></td><td class="toc-no">04</td><td>いろいろな順列（円順列・重複順列・じゅず順列）</td><td class="toc-star">★★☆☆☆</td><td class="toc-time">20分</td></tr>
+      <tr><td class="toc-check"><span class="box"></span></td><td class="toc-no">05</td><td>組合せの基本</td><td class="toc-star">★★★☆☆</td><td class="toc-time">20分</td></tr>
+      <tr><td class="toc-check"><span class="box"></span></td><td class="toc-no">06</td><td>同じものを含む順列</td><td class="toc-star">★★★☆☆</td><td class="toc-time">20分</td></tr>
+      <tr><td class="toc-check"><span class="box"></span></td><td class="toc-no">07</td><td>重複組合せ</td><td class="toc-star">★★★☆☆</td><td class="toc-time">20分</td></tr>
+      <tr><td class="toc-check"><span class="box"></span></td><td class="toc-no">08</td><td>組分け問題（グループ分け）</td><td class="toc-star">★★★★☆</td><td class="toc-time">25分</td></tr>
+      <tr><td class="toc-check"><span class="box"></span></td><td class="toc-no">09</td><td>二項定理</td><td class="toc-star">★★★★☆</td><td class="toc-time">20分</td></tr>
+      <tr><td class="toc-check"><span class="box"></span></td><td class="toc-no">10</td><td>最短経路・格子点の数え上げ</td><td class="toc-star">★★★★☆</td><td class="toc-time">25分</td></tr>
+      <tr><td class="toc-check"><span class="box"></span></td><td class="toc-no">11</td><td>総合問題（国公立入試レベル）</td><td class="toc-star">★★★★★</td><td class="toc-time">30分</td></tr>
+    </tbody>
+  </table>
+
+  <div class="name-row">
+    <div>氏名</div>
+    <div>開始日　　　　　　／　　　完了日</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ 公式早見表 ═══════════════════════ -->
+<div class="page">
+  <div class="sheet-head">
+    <div class="left"><span class="sheet-num">REF</span><span class="sheet-title">公式早見表</span></div>
+    <div class="sheet-meta">場合の数 全公式まとめ<br>迷ったらこのページに戻る</div>
+  </div>
+
+  <div class="ref-grid">
+    <div class="ref-card">
+      <h4>和の法則・積の法則</h4>
+      <div class="formula">同時に起こらない → 足す<br>連続して起こる → 掛ける</div>
+      <div class="note">「または」は和の法則、「かつ／そして」は積の法則が基本の目安。重なりがあるときは重複部分を引く（n(A∪B)=n(A)+n(B)−n(A∩B)）。</div>
+    </div>
+    <div class="ref-card">
+      <h4>順列 <sub>n</sub>P<sub>r</sub></h4>
+      <div class="formula"><sub>n</sub>P<sub>r</sub> = n! / (n−r)! = n(n−1)…(n−r+1)</div>
+      <div class="note">異なるn個からr個を選んで「順序をつけて」並べる場合の数。n! = n×(n−1)×…×2×1、0! = 1。</div>
+    </div>
+    <div class="ref-card">
+      <h4>組合せ <sub>n</sub>C<sub>r</sub></h4>
+      <div class="formula"><sub>n</sub>C<sub>r</sub> = n! / (r!(n−r)!) = <sub>n</sub>P<sub>r</sub> / r!</div>
+      <div class="note">異なるn個からr個を「順序を区別せず」選ぶ場合の数。<sub>n</sub>C<sub>r</sub> = <sub>n</sub>C<sub>n−r</sub>、<sub>n</sub>C<sub>0</sub>=1。</div>
+    </div>
+    <div class="ref-card">
+      <h4>円順列</h4>
+      <div class="formula">(n−1)!</div>
+      <div class="note">回転して一致するものは同じとみなす。1人を固定して残りを一列に並べると考えるとよい。</div>
+    </div>
+    <div class="ref-card">
+      <h4>じゅず順列</h4>
+      <div class="formula">(n−1)! / 2</div>
+      <div class="note">円順列のうち、裏返して一致するもの（鏡映）も同じとみなす場合。ブレスレット・首飾りなど。</div>
+    </div>
+    <div class="ref-card">
+      <h4>重複順列</h4>
+      <div class="formula">n<sup>r</sup></div>
+      <div class="note">異なるn種類のものから、重複を許してr個を選んで並べる（箱への配置などにも使う）。</div>
+    </div>
+    <div class="ref-card">
+      <h4>同じものを含む順列</h4>
+      <div class="formula">n! / (p! q! r! …)　（p+q+r+…=n）</div>
+      <div class="note">n個のうち同じものがそれぞれp個, q個, r個, …あるときの並べ方の総数。</div>
+    </div>
+    <div class="ref-card">
+      <h4>重複組合せ <sub>n</sub>H<sub>r</sub></h4>
+      <div class="formula"><sub>n</sub>H<sub>r</sub> = <sub>n+r−1</sub>C<sub>r</sub></div>
+      <div class="note">異なるn種類から重複を許してr個選ぶ場合の数。x₁+x₂+…+xₙ=r（0以上の整数解）の個数と一致。</div>
+    </div>
+    <div class="ref-card">
+      <h4>二項定理</h4>
+      <div class="formula">(a+b)<sup>n</sup> = Σ<sub>k=0</sub><sup>n</sup> <sub>n</sub>C<sub>k</sub> a<sup>n−k</sup>b<sup>k</sup></div>
+      <div class="note">一般項は <sub>n</sub>C<sub>k</sub>a<sup>n−k</sup>b<sup>k</sup>。多項定理：(a+b+c)<sup>n</sup>の a<sup>p</sup>b<sup>q</sup>c<sup>r</sup> の係数は n!/(p!q!r!)。</div>
+    </div>
+    <div class="ref-card">
+      <h4>最短経路</h4>
+      <div class="formula">右にa回・上にb回 → (a+b)! / (a! b!)</div>
+      <div class="note">格子点上の最短経路数は「同じものを含む順列」として計算できる。「点Pを通る／通らない」は積の法則・余事象で処理。</div>
+    </div>
+    <div class="ref-card">
+      <h4>組分け（グループ分け）</h4>
+      <div class="formula">組の人数が同じ組は (組の数)! で割る</div>
+      <div class="note">組に区別がない（部屋・役割がない）場合、人数が等しい組の入れ替えの重複を割って消す。組が区別されるときは割らない。</div>
+    </div>
+    <div class="ref-card">
+      <h4>集合の要素数（包除原理）</h4>
+      <div class="formula">n(A∪B)=n(A)+n(B)−n(A∩B)</div>
+      <div class="note">3集合：n(A∪B∪C)=n(A)+n(B)+n(C)−n(A∩B)−n(B∩C)−n(C∩A)+n(A∩B∩C)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ 問題編 区切り ═══════════════════════ -->
+<div class="page">
+  <div class="divider">
+    <div class="kicker">P A R T &nbsp;Ⅰ</div>
+    <div class="big">問題編</div>
+    <div class="desc">全11回・計60問。1回ごとにコピーを取ってから解くと、繰り返し practice できます。<br>解答は巻末の「第Ⅱ部 解答・解説編」にまとめてあります。</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ Sheet 01 ═══════════════════════ -->
+<div class="page">
+  <div class="sheet-head">
+    <div class="left"><span class="sheet-num">01</span><span class="sheet-title">集合の要素の個数</span></div>
+    <div class="sheet-meta"><span class="stars">★☆☆☆☆</span><br>目標時間：15分</div>
+  </div>
+  <div class="fillrow">氏名：<span>&nbsp;</span>　得点：<span>&nbsp;</span>/5</div>
+
+  <div class="point-box">
+    <div class="pt-label">POINT</div>
+    n(A∪B) = n(A) + n(B) − n(A∩B)　（2つの集合が重なる部分を1回引く）<br>
+    n(A∪B∪C) = n(A)+n(B)+n(C) − n(A∩B)−n(B∩C)−n(C∩A) + n(A∩B∩C)　（3つの集合ではさらに三重の重なりを1回足し戻す）<br>
+    「〜でない」は補集合 n(U) − n(A) を利用する。
+  </div>
+
+  <div class="prob">
+    <div class="qn"><span class="no">(1)</span><span>1から100までの整数のうち、3の倍数の個数を求めよ。</span></div>
+    <div class="answer-space space-s"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(2)</span><span>1から100までの整数のうち、3の倍数または5の倍数である数の個数を求めよ。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(3)</span><span>1から200までの整数のうち、4の倍数でも6の倍数でもない数の個数を求めよ。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(4)</span><span>40人のクラスで、犬を飼っている人が18人、猫を飼っている人が15人、どちらも飼っている人が7人いる。犬も猫も飼っていない人は何人か。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(5)</span><span>1から300までの整数のうち、2の倍数でも3の倍数でも5の倍数でもない数の個数を求めよ。<span class="hint-tag">3集合の包除原理</span></span></div>
+    <div class="answer-space space-l"></div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント</span><span>01｜集合の要素の個数</span></div>
+</div>
+
+<!-- ═══════════════════════ Sheet 02 ═══════════════════════ -->
+<div class="page">
+  <div class="sheet-head">
+    <div class="left"><span class="sheet-num">02</span><span class="sheet-title">場合の数の基本（和の法則・積の法則）</span></div>
+    <div class="sheet-meta"><span class="stars">★☆☆☆☆</span><br>目標時間：15分</div>
+  </div>
+  <div class="fillrow">氏名：<span>&nbsp;</span>　得点：<span>&nbsp;</span>/6</div>
+
+  <div class="point-box">
+    <div class="pt-label">POINT</div>
+    和の法則：同時には起こらない2つ以上の事柄について、場合の数は足し算で求める。<br>
+    積の法則：ある事柄が続けて起こるとき、場合の数は掛け算で求める（樹形図の枝分かれをイメージ）。<br>
+    「または」で重なりがある場合は、集合の考え方（n(A∪B)=n(A)+n(B)−n(A∩B)）を使う。
+  </div>
+
+  <div class="prob">
+    <div class="qn"><span class="no">(1)</span><span>1個のさいころを1回投げるとき、偶数の目または3の倍数の目が出る場合の数を求めよ。</span></div>
+    <div class="answer-space space-s"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(2)</span><span>大小2個のさいころを同時に投げるとき、出る目の和が5の倍数になる場合の数を求めよ。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(3)</span><span>A, B, C, D, Eの5人の中から、委員長1人、副委員長1人を選ぶ選び方は何通りあるか。</span></div>
+    <div class="answer-space space-s"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(4)</span><span>3種類のパンと2種類の飲み物の中から、パンを1つ、飲み物を1つ選ぶ組み合わせは何通りあるか。</span></div>
+    <div class="answer-space space-s"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(5)</span><span>100円硬貨、50円硬貨、10円硬貨がそれぞれ1枚ずつある。これらの硬貨の一部または全部を使って支払うことのできる金額は何通りあるか。ただし、1枚も使わない場合は除く。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(6)</span><span>1個のさいころを2回投げるとき、出る目の積が12の倍数になる場合の数を求めよ。<span class="hint-tag">やや発展</span></span></div>
+    <div class="answer-space space-l"></div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント</span><span>02｜和の法則・積の法則</span></div>
+</div>
+
+<!-- ═══════════════════════ Sheet 03 ═══════════════════════ -->
+<div class="page">
+  <div class="sheet-head">
+    <div class="left"><span class="sheet-num">03</span><span class="sheet-title">順列の基本</span></div>
+    <div class="sheet-meta"><span class="stars">★★☆☆☆</span><br>目標時間：15分</div>
+  </div>
+  <div class="fillrow">氏名：<span>&nbsp;</span>　得点：<span>&nbsp;</span>/5</div>
+
+  <div class="point-box">
+    <div class="pt-label">POINT</div>
+    <sub>n</sub>P<sub>r</sub> = n!/(n−r)! = n(n−1)(n−2)…(n−r+1)（n個からr個を選んで並べる）<br>
+    「隣り合う」→ひとまとめにして1つのものと考える。「隣り合わない」→全体から「隣り合う場合」を引く（余事象）。
+  </div>
+
+  <div class="prob">
+    <div class="qn"><span class="no">(1)</span><span>5人の中から3人を選んで1列に並べる並べ方は何通りあるか。</span></div>
+    <div class="answer-space space-s"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(2)</span><span>0, 1, 2, 3, 4, 5の6個の数字から異なる4個を選んで4桁の整数をつくるとき、何通りできるか。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(3)</span><span>男子4人、女子3人が1列に並ぶとき、女子3人が続けて並ぶ並び方は何通りあるか。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(4)</span><span>a, b, c, d, e, fの6文字を1列に並べるとき、aとbが隣り合わない並べ方は何通りあるか。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(5)</span><span>7人の生徒の中から、リレーの第1走者、第2走者、第3走者、第4走者を選ぶ方法は何通りあるか。</span></div>
+    <div class="answer-space space-s"></div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント</span><span>03｜順列の基本</span></div>
+</div>
+
+<!-- ═══════════════════════ Sheet 04 ═══════════════════════ -->
+<div class="page">
+  <div class="sheet-head">
+    <div class="left"><span class="sheet-num">04</span><span class="sheet-title">いろいろな順列（円順列・重複順列・じゅず順列）</span></div>
+    <div class="sheet-meta"><span class="stars">★★☆☆☆</span><br>目標時間：20分</div>
+  </div>
+  <div class="fillrow">氏名：<span>&nbsp;</span>　得点：<span>&nbsp;</span>/6</div>
+
+  <div class="point-box">
+    <div class="pt-label">POINT</div>
+    円順列：(n−1)!（1人を固定し、残りを一列に並べると考える）／じゅず順列：(n−1)!/2（裏返しても同じとみなす）<br>
+    重複順列：異なるn種類からr個を重複を許して選び並べる → n<sup>r</sup>
+  </div>
+
+  <div class="prob">
+    <div class="qn"><span class="no">(1)</span><span>6人が円形のテーブルに着席する方法は何通りあるか。</span></div>
+    <div class="answer-space space-s"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(2)</span><span>男子3人、女子3人が円形に並ぶとき、男女が交互になる並び方は何通りあるか。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(3)</span><span>異なる6個のビーズを使ってブレスレットを作るとき、何通りの作り方があるか。ただし、回転や裏返しで一致するものは同じとみなす。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(4)</span><span>0, 1, 2の3種類の数字を使ってできる4桁の整数は何個あるか。ただし数字は繰り返し使ってよい。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(5)</span><span>異なる5個の球を、区別のある3個の箱に入れる入れ方は何通りあるか。ただし、空の箱があってもよい。</span></div>
+    <div class="answer-space space-s"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(6)</span><span>7人が円形のテーブルに着席するとき、特定の2人A, Bが隣り合う並び方は何通りあるか。<span class="hint-tag">円順列＋隣接</span></span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント</span><span>04｜いろいろな順列</span></div>
+</div>
+
+<!-- ═══════════════════════ Sheet 05 ═══════════════════════ -->
+<div class="page">
+  <div class="sheet-head">
+    <div class="left"><span class="sheet-num">05</span><span class="sheet-title">組合せの基本</span></div>
+    <div class="sheet-meta"><span class="stars">★★★☆☆</span><br>目標時間：20分</div>
+  </div>
+  <div class="fillrow">氏名：<span>&nbsp;</span>　得点：<span>&nbsp;</span>/5</div>
+
+  <div class="point-box">
+    <div class="pt-label">POINT</div>
+    <sub>n</sub>C<sub>r</sub> = n!/(r!(n−r)!)（順序を区別せず選ぶ）。<sub>n</sub>C<sub>r</sub> = <sub>n</sub>C<sub>n−r</sub> を使うと計算が楽になることが多い。<br>
+    「余りで分類する」「対称性を使う」など、組合せに一工夫加える問題は国公立入試の頻出パターン。
+  </div>
+
+  <div class="prob">
+    <div class="qn"><span class="no">(1)</span><span>10人の中から3人の代表を選ぶ選び方は何通りあるか。</span></div>
+    <div class="answer-space space-s"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(2)</span><span>男子5人、女子4人の中から、男子2人、女子2人を選ぶ選び方は何通りあるか。</span></div>
+    <div class="answer-space space-s"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(3)</span><span>正八角形の頂点を結んでできる対角線の本数を求めよ。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(4)</span><span>円周上に異なる8個の点がある。これらの点を頂点とする三角形は何個作れるか。</span></div>
+    <div class="answer-space space-s"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(5)</span><span>1から10までの整数から異なる3つを選ぶとき、その和が3の倍数になる場合の数を求めよ。<span class="hint-tag">余りで分類</span></span></div>
+    <div class="answer-space space-l"></div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント</span><span>05｜組合せの基本</span></div>
+</div>
+
+<!-- ═══════════════════════ Sheet 06 ═══════════════════════ -->
+<div class="page">
+  <div class="sheet-head">
+    <div class="left"><span class="sheet-num">06</span><span class="sheet-title">同じものを含む順列</span></div>
+    <div class="sheet-meta"><span class="stars">★★★☆☆</span><br>目標時間：20分</div>
+  </div>
+  <div class="fillrow">氏名：<span>&nbsp;</span>　得点：<span>&nbsp;</span>/5</div>
+
+  <div class="point-box">
+    <div class="pt-label">POINT</div>
+    n個の中に同じものがそれぞれp個, q個, r個, …あるとき、並べ方の総数は n!/(p!q!r!…)。<br>
+    格子点上の最短経路も「右」と「上」という同じものを含む順列として計算できる。
+  </div>
+
+  <div class="prob">
+    <div class="qn"><span class="no">(1)</span><span>banana の6文字をすべて並べ替えてできる文字列は何通りあるか。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(2)</span><span>1, 1, 2, 2, 2, 3の6個の数字を並べて6桁の整数をつくるとき、何通りできるか。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(3)</span><span>座標平面上で、点(0, 0)から点(5, 3)まで、右または上に1区画ずつ進んで最短距離で移動する経路は何通りあるか。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(4)</span><span>a, a, a, b, b, c, cの7文字を1列に並べるとき、両端がともにaである並べ方は何通りあるか。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(5)</span><span>1, 1, 2, 2, 3, 3の6個の数字を1列に並べるとき、両端の数字が異なるような並べ方は何通りあるか。<span class="hint-tag">余事象</span></span></div>
+    <div class="answer-space space-l"></div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント</span><span>06｜同じものを含む順列</span></div>
+</div>
+
+<!-- ═══════════════════════ Sheet 07 ═══════════════════════ -->
+<div class="page">
+  <div class="sheet-head">
+    <div class="left"><span class="sheet-num">07</span><span class="sheet-title">重複組合せ</span></div>
+    <div class="sheet-meta"><span class="stars">★★★☆☆</span><br>目標時間：20分</div>
+  </div>
+  <div class="fillrow">氏名：<span>&nbsp;</span>　得点：<span>&nbsp;</span>/5</div>
+
+  <div class="point-box">
+    <div class="pt-label">POINT</div>
+    異なるn種類のものから重複を許してr個選ぶ場合の数：<sub>n</sub>H<sub>r</sub> = <sub>n+r−1</sub>C<sub>r</sub>。<br>
+    「○を仕切り｜で分ける」イメージで、方程式 x₁+x₂+…+xₙ=r（0以上の整数解の個数）と同一視できる。「少なくとも1個」の条件は先に1個ずつ配ってから残りを分配する。
+  </div>
+
+  <div class="prob">
+    <div class="qn"><span class="no">(1)</span><span>りんご、みかん、ぶどうの3種類の果物から、重複を許して5個選ぶ選び方は何通りあるか。</span></div>
+    <div class="answer-space space-s"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(2)</span><span>方程式 x+y+z=10 を満たす0以上の整数解 (x, y, z) の組は何通りあるか。</span></div>
+    <div class="answer-space space-s"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(3)</span><span>方程式 x+y+z=10 を満たす正の整数解 (x, y, z) の組は何通りあるか。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(4)</span><span>5種類のジュースがある。この中から重複を許して8本買うとき、すべての種類を少なくとも1本は買う場合の数を求めよ。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(5)</span><span>方程式 x+y+z+w=12 を満たす0以上の整数解のうち、x≦3であるものの個数を求めよ。<span class="hint-tag">条件付き・余事象</span></span></div>
+    <div class="answer-space space-l"></div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント</span><span>07｜重複組合せ</span></div>
+</div>
+
+<!-- ═══════════════════════ Sheet 08 ═══════════════════════ -->
+<div class="page">
+  <div class="sheet-head">
+    <div class="left"><span class="sheet-num">08</span><span class="sheet-title">組分け問題（グループ分け）</span></div>
+    <div class="sheet-meta"><span class="stars">★★★★☆</span><br>目標時間：25分</div>
+  </div>
+  <div class="fillrow">氏名：<span>&nbsp;</span>　得点：<span>&nbsp;</span>/6</div>
+
+  <div class="point-box">
+    <div class="pt-label">POINT</div>
+    組（部屋・役割）に区別がある場合は、そのまま <sub>n</sub>C<sub>r1</sub>×<sub>n−r1</sub>C<sub>r2</sub>×… を計算する。<br>
+    組に区別がない場合は、人数が同じ組どうしの並べ替えの重複が生じるので、その組の数の階乗で割る（人数が違う組どうしは割らない）。
+  </div>
+
+  <div class="prob">
+    <div class="qn"><span class="no">(1)</span><span>8人を3人・3人・2人の3組に分ける方法は何通りあるか。ただし、組の区別はしない。</span></div>
+    <div class="answer-space space-l"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(2)</span><span>8人をA室に3人、B室に3人、C室に2人となるように分ける方法は何通りあるか。ただし、A, B, Cの部屋は区別する。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(3)</span><span>9人を3人ずつ3組に分ける方法は何通りあるか。ただし、組の区別はしない。</span></div>
+    <div class="answer-space space-l"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(4)</span><span>9人を3人ずつA, B, Cの3組に分ける方法は何通りあるか。ただし、A, B, Cの組は区別する。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(5)</span><span>異なる6個のボールを、区別のない3個の箱に、各箱に2個ずつ入れる方法は何通りあるか。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(6)</span><span>7人を、3人の仕事X、2人の仕事Y、2人の仕事Zに割り当てる。この分け方は何通りあるか。ただし、X, Y, Zは異なる仕事である。<span class="hint-tag">サイズ違いの組分け</span></span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント</span><span>08｜組分け問題</span></div>
+</div>
+
+<!-- ═══════════════════════ Sheet 09 ═══════════════════════ -->
+<div class="page">
+  <div class="sheet-head">
+    <div class="left"><span class="sheet-num">09</span><span class="sheet-title">二項定理</span></div>
+    <div class="sheet-meta"><span class="stars">★★★★☆</span><br>目標時間：20分</div>
+  </div>
+  <div class="fillrow">氏名：<span>&nbsp;</span>　得点：<span>&nbsp;</span>/5</div>
+
+  <div class="point-box">
+    <div class="pt-label">POINT</div>
+    (a+b)<sup>n</sup> の一般項は <sub>n</sub>C<sub>k</sub>a<sup>n−k</sup>b<sup>k</sup>。求めたい項の指数から k を決めて代入する。<br>
+    x=1, x=−1 を代入すると二項係数の和に関する等式が得られる（例：Σ<sub>n</sub>C<sub>k</sub> = 2<sup>n</sup>）。多項定理：(a+b+c)<sup>n</sup> の a<sup>p</sup>b<sup>q</sup>c<sup>r</sup> の係数は n!/(p!q!r!)。
+  </div>
+
+  <div class="prob">
+    <div class="qn"><span class="no">(1)</span><span>(x+2)⁵ を展開したとき、x³ の係数を求めよ。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(2)</span><span>(2x−1)⁶ の展開式における x⁴ の係数を求めよ。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(3)</span><span>(x²+1/x)⁹ の展開式における定数項を求めよ。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(4)</span><span><sub>10</sub>C<sub>0</sub>+<sub>10</sub>C<sub>1</sub>+…+<sub>10</sub>C<sub>10</sub> の値、および <sub>10</sub>C<sub>0</sub>+<sub>10</sub>C<sub>2</sub>+<sub>10</sub>C<sub>4</sub>+…+<sub>10</sub>C<sub>10</sub>（偶数番目の項の和）の値を求めよ。<span class="hint-tag">(1±1)ⁿを利用</span></span></div>
+    <div class="answer-space space-l"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(5)</span><span>(a+b+c)⁶ の展開式における a²b³c の係数を求めよ。<span class="hint-tag">多項定理</span></span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント</span><span>09｜二項定理</span></div>
+</div>
+
+<!-- ═══════════════════════ Sheet 10 ═══════════════════════ -->
+<div class="page">
+  <div class="sheet-head">
+    <div class="left"><span class="sheet-num">10</span><span class="sheet-title">最短経路・格子点の数え上げ</span></div>
+    <div class="sheet-meta"><span class="stars">★★★★☆</span><br>目標時間：25分</div>
+  </div>
+  <div class="fillrow">氏名：<span>&nbsp;</span>　得点：<span>&nbsp;</span>/5</div>
+
+  <div class="point-box">
+    <div class="pt-label">POINT</div>
+    「ある点Pを通る」経路数 ＝（始点→P）×（P→終点）の積の法則。「Pを通らない」＝ 全経路 −「Pを通る」経路（余事象）。<br>
+    対角線をまたがない経路など特殊な条件は、道順を工夫して数えたり、対称性・カタラン数的な考え方を使うことがある。
+  </div>
+
+  <div class="prob">
+    <div class="qn"><span class="no">(1)</span><span>点(0, 0)から点(6, 4)まで、右または上に1区画ずつ進んで最短距離で行く経路のうち、点(3, 2)を通るものは何通りあるか。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(2)</span><span>点(0, 0)から点(6, 4)まで最短経路で行くとき、点(3, 2)を通らないものは何通りあるか。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(3)</span><span>座標平面上で、x座標、y座標がともに0以上5以下の整数である格子点は何個あるか。また、そのうち直線 x+y=5 上にある格子点は何個あるか。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(4)</span><span>点(0, 0)から点(4, 4)まで最短経路で行くとき、点(2, 2)を通らずに行く経路は何通りあるか。</span></div>
+    <div class="answer-space space-m"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(5)</span><span>点(0, 0)から点(5, 5)まで、右または上に1区画ずつ進んで最短距離で移動する経路のうち、常に直線 y=x 上またはその下側を通るものは何通りあるか。<span class="hint-tag">発展・カタラン数</span></span></div>
+    <div class="answer-space space-l"></div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント</span><span>10｜最短経路・格子点</span></div>
+</div>
+
+<!-- ═══════════════════════ Sheet 11 ═══════════════════════ -->
+<div class="page">
+  <div class="sheet-head">
+    <div class="left"><span class="sheet-num">11</span><span class="sheet-title">総合問題（国公立入試レベル）</span></div>
+    <div class="sheet-meta"><span class="stars">★★★★★</span><br>目標時間：30分</div>
+  </div>
+  <div class="fillrow">氏名：<span>&nbsp;</span>　得点：<span>&nbsp;</span>/5</div>
+
+  <div class="point-box">
+    <div class="pt-label">POINT</div>
+    最終回は、これまで学んだ考え方（余りによる分類、余事象、二項定理、重複組合せ、組分け）を組み合わせて解く総合問題です。答えを出すだけでなく、答案として筋道立てて説明できるように意識しましょう。
+  </div>
+
+  <div class="prob">
+    <div class="qn"><span class="no">(1)</span><span>nを2以上の整数とする。1から2nまでの整数から異なる3個を選んでつくる組合せのうち、選んだ3個の数の和が偶数となるものの個数を n を用いて表せ。</span></div>
+    <div class="answer-space space-xl"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(2)</span><span>円周上に、どの3点も一直線上にない異なる12個の点があり、そのうちちょうど6組の点の対が、それぞれ円の直径の両端になっている。これら12個の点を頂点とする三角形のうち、直角三角形はいくつあるか。</span></div>
+    <div class="answer-space space-l"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(3)</span><span>赤玉4個、白玉3個、青玉2個の合計9個の玉を1列に並べる。両端が異なる色になるような並べ方は何通りあるか。</span></div>
+    <div class="answer-space space-xl"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(4)</span><span>n個の異なる要素からなる集合の部分集合のうち、要素の個数が奇数であるものはいくつあるか。nを用いて表せ（ただしnは1以上の整数とする）。</span></div>
+    <div class="answer-space space-l"></div>
+  </div>
+  <div class="prob">
+    <div class="qn"><span class="no">(5)</span><span>1個のさいころを繰り返し4回投げ、出る目を順にa₁, a₂, a₃, a₄とする。a₁≦a₂≦a₃≦a₄ を満たすような目の出方は何通りあるか。</span></div>
+    <div class="answer-space space-l"></div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント</span><span>11｜総合問題</span></div>
+</div>
+
+<!-- ═══════════════════════ 解答編 区切り ═══════════════════════ -->
+<div class="page">
+  <div class="divider">
+    <div class="kicker">P A R T &nbsp;Ⅱ</div>
+    <div class="big">解答・解説編</div>
+    <div class="desc">必ず自力で問題を解いてから見ましょう。<br>間違えた問題は、解説を読んだうえで「解答を見ずに」もう一度解き直すことが実力アップの近道です。</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ Answers 01 ═══════════════════════ -->
+<div class="page">
+  <div class="ans-title"><span class="tag">01</span><h2>集合の要素の個数 — 解答・解説</h2></div>
+
+  <div class="ans-item">
+    <div class="aq"><span class="no">(1)</span> 1〜100の3の倍数</div>
+    <div class="sol">100÷3=33.3… より、3の倍数は 3×1, 3×2, …, 3×33 の33個。</div>
+    <div class="final">答え：33個</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(2)</span> 3の倍数または5の倍数</div>
+    <div class="sol">3の倍数：33個、5の倍数：100÷5=20個、15の倍数（重複部分）：100÷15=6.6…より6個。<br>n(A∪B)=33+20−6=47</div>
+    <div class="final">答え：47個</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(3)</span> 4の倍数でも6の倍数でもない（1〜200）</div>
+    <div class="sol">4の倍数：200÷4=50個、6の倍数：200÷6=33.3…より33個、12の倍数：200÷12=16.6…より16個。<br>n(A∪B)=50+33−16=67。よって、どちらでもない数は 200−67=133</div>
+    <div class="final">答え：133個</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(4)</span> 犬も猫も飼っていない人数</div>
+    <div class="sol">犬または猫を飼っている人数＝18+15−7=26人。よって、どちらも飼っていない人は 40−26=14人</div>
+    <div class="final">答え：14人</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(5)</span> 2,3,5のいずれの倍数でもない（1〜300）</div>
+    <div class="sol">
+      2の倍数:150、3の倍数:100、5の倍数:60、6の倍数:50、10の倍数:30、15の倍数:20、30の倍数:10（すべて300を割った商の整数部分）。<br>
+      n(A∪B∪C)=150+100+60−50−30−20+10=220。よって、いずれの倍数でもない数は 300−220=80
+    </div>
+    <div class="final">答え：80個</div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント｜解答編</span><span>01｜集合の要素の個数</span></div>
+</div>
+
+<!-- ═══════════════════════ Answers 02 ═══════════════════════ -->
+<div class="page">
+  <div class="ans-title"><span class="tag">02</span><h2>場合の数の基本 — 解答・解説</h2></div>
+
+  <div class="ans-item">
+    <div class="aq"><span class="no">(1)</span> 偶数または3の倍数の目</div>
+    <div class="sol">偶数の目：2,4,6の3通り。3の倍数の目：3,6の2通り。重複（6）：1通り。3+2−1=4</div>
+    <div class="final">答え：4通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(2)</span> 2個のさいころの目の和が5の倍数</div>
+    <div class="sol">和が5：(1,4)(2,3)(3,2)(4,1)の4通り。和が10：(4,6)(5,5)(6,4)の3通り。和が5と10は同時に起こらないので、4+3=7</div>
+    <div class="final">答え：7通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(3)</span> 委員長・副委員長の選び方</div>
+    <div class="sol">委員長の選び方は5通り、そのそれぞれに対して副委員長の選び方は残り4通り。積の法則より 5×4=20</div>
+    <div class="final">答え：20通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(4)</span> パンと飲み物の組み合わせ</div>
+    <div class="sol">積の法則より 3×2=6</div>
+    <div class="final">答え：6通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(5)</span> 3種類の硬貨の支払い方</div>
+    <div class="sol">各硬貨につき「使う・使わない」の2通りずつあるので、全体で2³=8通り。ここから「1枚も使わない」場合の1通りを除くと 8−1=7。（10,50,60,100,110,150,160円はすべて異なる金額になるので、支払い方＝硬貨の組の選び方と一致する）</div>
+    <div class="final">答え：7通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(6)</span> 2回の目の積が12の倍数</div>
+    <div class="sol">
+      1回目の目をa、2回目の目をbとし、ab が12の倍数となる (a, b) を a=1〜6 ごとに調べる。<br>
+      a=2：b=6／a=3：b=4／a=4：b=3, 6／a=6：b=2, 4, 6（a=1, 5のときは該当なし）<br>
+      該当する組は (2,6)(3,4)(4,3)(4,6)(6,2)(6,4)(6,6) の7通り。
+    </div>
+    <div class="final">答え：7通り</div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント｜解答編</span><span>02｜和の法則・積の法則</span></div>
+</div>
+
+<!-- ═══════════════════════ Answers 03 ═══════════════════════ -->
+<div class="page">
+  <div class="ans-title"><span class="tag">03</span><h2>順列の基本 — 解答・解説</h2></div>
+
+  <div class="ans-item">
+    <div class="aq"><span class="no">(1)</span> 5人から3人選んで並べる</div>
+    <div class="sol"><sub>5</sub>P<sub>3</sub> = 5×4×3 = 60</div>
+    <div class="final">答え：60通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(2)</span> 4桁の整数（0〜5から異なる4個）</div>
+    <div class="sol">最高位は0を除く5通り（1〜5）。残り3桁は、使った数字以外の残り5個から3個選んで並べるので <sub>5</sub>P<sub>3</sub>=60通り。積の法則より 5×60=300</div>
+    <div class="final">答え：300通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(3)</span> 女子3人が続けて並ぶ</div>
+    <div class="sol">女子3人を1つの塊とみなすと、男子4人＋塊1つの5つを並べる：5!=120通り。塊の中の女子の並び方：3!=6通り。積の法則より 120×6=720</div>
+    <div class="final">答え：720通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(4)</span> aとbが隣り合わない</div>
+    <div class="sol">全体の並べ方：6!=720通り。aとbが隣り合う場合：aとbを1つの塊とみなして5!×2!=240通り。余事象より 720−240=480</div>
+    <div class="final">答え：480通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(5)</span> リレー4走者の選び方</div>
+    <div class="sol"><sub>7</sub>P<sub>4</sub> = 7×6×5×4 = 840</div>
+    <div class="final">答え：840通り</div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント｜解答編</span><span>03｜順列の基本</span></div>
+</div>
+
+<!-- ═══════════════════════ Answers 04 ═══════════════════════ -->
+<div class="page">
+  <div class="ans-title"><span class="tag">04</span><h2>いろいろな順列 — 解答・解説</h2></div>
+
+  <div class="ans-item">
+    <div class="aq"><span class="no">(1)</span> 6人の円順列</div>
+    <div class="sol">(6−1)! = 5! = 120</div>
+    <div class="final">答え：120通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(2)</span> 男女交互の円順列</div>
+    <div class="sol">男子3人の円順列は (3−1)!=2通り。男子を並べた後にできる3つの隙間に女子3人を並べる方法は 3!=6通り。積の法則より 2×6=12</div>
+    <div class="final">答え：12通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(3)</span> 6個のビーズのブレスレット（じゅず順列）</div>
+    <div class="sol">(6−1)!/2 = 120/2 = 60</div>
+    <div class="final">答え：60通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(4)</span> 0,1,2で作る4桁の整数（重複可）</div>
+    <div class="sol">最高位は0以外の2通り（1,2）。残り3桁はそれぞれ0,1,2の3通りずつなので 3³=27通り。積の法則より 2×27=54</div>
+    <div class="final">答え：54個</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(5)</span> 5個の球を3個の箱へ（空可）</div>
+    <div class="sol">それぞれの球について入れる箱の選び方が3通りずつあるので 3⁵=243</div>
+    <div class="final">答え：243通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(6)</span> 7人の円順列でA, Bが隣り合う</div>
+    <div class="sol">A, Bを1つの塊とみなすと、6つのものの円順列：(6−1)!=120通り。塊内のA, Bの並び方：2!=2通り。積の法則より 120×2=240</div>
+    <div class="final">答え：240通り</div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント｜解答編</span><span>04｜いろいろな順列</span></div>
+</div>
+
+<!-- ═══════════════════════ Answers 05 ═══════════════════════ -->
+<div class="page">
+  <div class="ans-title"><span class="tag">05</span><h2>組合せの基本 — 解答・解説</h2></div>
+
+  <div class="ans-item">
+    <div class="aq"><span class="no">(1)</span> 10人から3人の代表</div>
+    <div class="sol"><sub>10</sub>C<sub>3</sub> = (10×9×8)/(3×2×1) = 120</div>
+    <div class="final">答え：120通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(2)</span> 男子2人・女子2人を選ぶ</div>
+    <div class="sol"><sub>5</sub>C<sub>2</sub>×<sub>4</sub>C<sub>2</sub> = 10×6 = 60</div>
+    <div class="final">答え：60通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(3)</span> 正八角形の対角線の本数</div>
+    <div class="sol">8頂点から2点を選ぶと <sub>8</sub>C<sub>2</sub>=28通り。このうち隣り合う頂点を結ぶ8本の辺を除くと、28−8=20が対角線の本数。</div>
+    <div class="final">答え：20本</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(4)</span> 円周上8点でできる三角形</div>
+    <div class="sol">どの3点も一直線上にないので、8点から3点を選べば必ず1つの三角形ができる。<sub>8</sub>C<sub>3</sub>=56</div>
+    <div class="final">答え：56個</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(5)</span> 和が3の倍数になる3数の組（1〜10）</div>
+    <div class="sol">
+      1〜10を3で割った余りで分類：余り0が{3,6,9}の3個、余り1が{1,4,7,10}の4個、余り2が{2,5,8}の3個。<br>
+      3数の和が3の倍数になるのは「3数とも同じ余り」または「余り0,1,2から1個ずつ」の場合。<br>
+      同じ余り：<sub>3</sub>C<sub>3</sub>+<sub>4</sub>C<sub>3</sub>+<sub>3</sub>C<sub>3</sub>=1+4+1=6　／　1個ずつ：3×4×3=36<br>
+      合計 6+36=42
+    </div>
+    <div class="final">答え：42通り</div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント｜解答編</span><span>05｜組合せの基本</span></div>
+</div>
+
+<!-- ═══════════════════════ Answers 06 ═══════════════════════ -->
+<div class="page">
+  <div class="ans-title"><span class="tag">06</span><h2>同じものを含む順列 — 解答・解説</h2></div>
+
+  <div class="ans-item">
+    <div class="aq"><span class="no">(1)</span> banana の並べ替え</div>
+    <div class="sol">b×1, a×3, n×2 の6文字。6!/(3!2!1!) = 720/12 = 60</div>
+    <div class="final">答え：60通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(2)</span> 1,1,2,2,2,3 で作る6桁の整数</div>
+    <div class="sol">0を含まないので、そのまま並べ方を数えればよい。6!/(2!3!1!) = 720/12 = 60</div>
+    <div class="final">答え：60通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(3)</span> (0,0)から(5,3)への最短経路</div>
+    <div class="sol">右に5回、上に3回、合計8回の移動のうち、上に進む3回をどこに置くかで経路が決まる。8!/(5!3!) = 56</div>
+    <div class="final">答え：56通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(4)</span> a,a,a,b,b,c,c で両端がa</div>
+    <div class="sol">両端にaを2個使うので、残りはa1個・b2個・c2個の5文字を並べる。5!/(1!2!2!) = 120/4 = 30</div>
+    <div class="final">答え：30通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(5)</span> 1,1,2,2,3,3 で両端が異なる数字</div>
+    <div class="sol">
+      全体の並べ方：6!/(2!2!2!)=90通り。<br>
+      両端が同じ数字になる場合：例えば両端が1のとき、残り4文字（2,2,3,3）の並べ方は4!/(2!2!)=6通り。2,3の場合も同様に6通りずつ。合計 6×3=18通り。<br>
+      余事象より 90−18=72
+    </div>
+    <div class="final">答え：72通り</div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント｜解答編</span><span>06｜同じものを含む順列</span></div>
+</div>
+
+<!-- ═══════════════════════ Answers 07 ═══════════════════════ -->
+<div class="page">
+  <div class="ans-title"><span class="tag">07</span><h2>重複組合せ — 解答・解説</h2></div>
+
+  <div class="ans-item">
+    <div class="aq"><span class="no">(1)</span> 3種類の果物から重複を許して5個</div>
+    <div class="sol"><sub>3</sub>H<sub>5</sub> = <sub>3+5−1</sub>C<sub>5</sub> = <sub>7</sub>C<sub>5</sub> = <sub>7</sub>C<sub>2</sub> = 21</div>
+    <div class="final">答え：21通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(2)</span> x+y+z=10（0以上の整数解）</div>
+    <div class="sol"><sub>3</sub>H<sub>10</sub> = <sub>10+3−1</sub>C<sub>10</sub> = <sub>12</sub>C<sub>10</sub> = <sub>12</sub>C<sub>2</sub> = 66</div>
+    <div class="final">答え：66通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(3)</span> x+y+z=10（正の整数解）</div>
+    <div class="sol">x'=x−1, y'=y−1, z'=z−1 とおくと、x'+y'+z'=7（0以上の整数解）。<sub>3</sub>H<sub>7</sub> = <sub>9</sub>C<sub>7</sub> = <sub>9</sub>C<sub>2</sub> = 36</div>
+    <div class="final">答え：36通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(4)</span> 5種類のジュースを8本、全種類1本以上</div>
+    <div class="sol">先に5種類それぞれ1本ずつ確保すると、残り8−5=3本を5種類に自由に配ればよい。<sub>5</sub>H<sub>3</sub> = <sub>7</sub>C<sub>3</sub> = 35</div>
+    <div class="final">答え：35通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(5)</span> x+y+z+w=12（0以上の整数解、x≦3）</div>
+    <div class="sol">
+      全体の解の個数：<sub>4</sub>H<sub>12</sub> = <sub>15</sub>C<sub>12</sub> = <sub>15</sub>C<sub>3</sub> = 455。<br>
+      x≧4となる解の個数：x'=x−4とおくと x'+y+z+w=8。<sub>4</sub>H<sub>8</sub> = <sub>11</sub>C<sub>8</sub> = <sub>11</sub>C<sub>3</sub> = 165。<br>
+      余事象より 455−165=290
+    </div>
+    <div class="final">答え：290通り</div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント｜解答編</span><span>07｜重複組合せ</span></div>
+</div>
+
+<!-- ═══════════════════════ Answers 08 ═══════════════════════ -->
+<div class="page">
+  <div class="ans-title"><span class="tag">08</span><h2>組分け問題 — 解答・解説</h2></div>
+
+  <div class="ans-item">
+    <div class="aq"><span class="no">(1)</span> 8人を3・3・2の3組（区別なし）</div>
+    <div class="sol">
+      3人・3人・2人と選ぶと <sub>8</sub>C<sub>3</sub>×<sub>5</sub>C<sub>3</sub>×<sub>2</sub>C<sub>2</sub> = 56×10×1 = 560。<br>
+      人数が同じ3人組が2つあり、その2組を入れ替えても同じ分け方になるので 2! で割る。560÷2 = 280
+    </div>
+    <div class="final">答え：280通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(2)</span> A(3人)・B(3人)・C(2人)の部屋に分ける（区別あり）</div>
+    <div class="sol">部屋が区別されているので割る必要はない。<sub>8</sub>C<sub>3</sub>×<sub>5</sub>C<sub>3</sub>×<sub>2</sub>C<sub>2</sub> = 56×10×1 = 560</div>
+    <div class="final">答え：560通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(3)</span> 9人を3人ずつ3組（区別なし）</div>
+    <div class="sol">
+      <sub>9</sub>C<sub>3</sub>×<sub>6</sub>C<sub>3</sub>×<sub>3</sub>C<sub>3</sub> = 84×20×1 = 1680。<br>
+      3組すべて人数が同じなので 3! で割る。1680÷6 = 280
+    </div>
+    <div class="final">答え：280通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(4)</span> 9人を3人ずつA, B, Cの3組（区別あり）</div>
+    <div class="sol">組が区別されているので割らない。<sub>9</sub>C<sub>3</sub>×<sub>6</sub>C<sub>3</sub>×<sub>3</sub>C<sub>3</sub> = 84×20×1 = 1680</div>
+    <div class="final">答え：1680通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(5)</span> 6個の球を区別のない3箱に2個ずつ</div>
+    <div class="sol">
+      <sub>6</sub>C<sub>2</sub>×<sub>4</sub>C<sub>2</sub>×<sub>2</sub>C<sub>2</sub> = 15×6×1 = 90。<br>
+      箱に区別がなく、どの箱も2個ずつなので 3! で割る。90÷6 = 15
+    </div>
+    <div class="final">答え：15通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(6)</span> 7人を仕事X(3人)・Y(2人)・Z(2人)に割り当て</div>
+    <div class="sol">X, Y, Zは名前の異なる仕事（区別あり）なので割る必要はない。<sub>7</sub>C<sub>3</sub>×<sub>4</sub>C<sub>2</sub>×<sub>2</sub>C<sub>2</sub> = 35×6×1 = 210</div>
+    <div class="final">答え：210通り</div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント｜解答編</span><span>08｜組分け問題</span></div>
+</div>
+
+<!-- ═══════════════════════ Answers 09 ═══════════════════════ -->
+<div class="page">
+  <div class="ans-title"><span class="tag">09</span><h2>二項定理 — 解答・解説</h2></div>
+
+  <div class="ans-item">
+    <div class="aq"><span class="no">(1)</span> (x+2)⁵ の x³ の係数</div>
+    <div class="sol">一般項は <sub>5</sub>C<sub>k</sub>x<sup>5−k</sup>2<sup>k</sup>。5−k=3よりk=2。係数は <sub>5</sub>C<sub>2</sub>×2² = 10×4 = 40</div>
+    <div class="final">答え：40</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(2)</span> (2x−1)⁶ の x⁴ の係数</div>
+    <div class="sol">一般項は <sub>6</sub>C<sub>k</sub>(2x)<sup>6−k</sup>(−1)<sup>k</sup>。6−k=4よりk=2。係数は <sub>6</sub>C<sub>2</sub>×2⁴×(−1)² = 15×16×1 = 240</div>
+    <div class="final">答え：240</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(3)</span> (x²+1/x)⁹ の定数項</div>
+    <div class="sol">一般項は <sub>9</sub>C<sub>k</sub>(x²)<sup>9−k</sup>(x<sup>−1</sup>)<sup>k</sup> = <sub>9</sub>C<sub>k</sub>x<sup>18−3k</sup>。18−3k=0よりk=6。定数項は <sub>9</sub>C<sub>6</sub> = <sub>9</sub>C<sub>3</sub> = 84</div>
+    <div class="final">答え：84</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(4)</span> 二項係数の和・偶数番目の和</div>
+    <div class="sol">
+      (1+1)¹⁰ = Σ<sub>10</sub>C<sub>k</sub> より、和は 2¹⁰=1024。<br>
+      (1+1)¹⁰+(1−1)¹⁰ = 2×（k=0,2,4,…,10の項の和）となり、(1−1)¹⁰=0なので、偶数番目の和は 1024÷2=512
+    </div>
+    <div class="final">答え：全体の和 1024／偶数番目の和 512</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(5)</span> (a+b+c)⁶ の a²b³c の係数</div>
+    <div class="sol">多項定理より、a<sup>p</sup>b<sup>q</sup>c<sup>r</sup>（p+q+r=n）の係数は n!/(p!q!r!)。ここでp=2,q=3,r=1なので 6!/(2!3!1!) = 720/12 = 60</div>
+    <div class="final">答え：60</div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント｜解答編</span><span>09｜二項定理</span></div>
+</div>
+
+<!-- ═══════════════════════ Answers 10 ═══════════════════════ -->
+<div class="page">
+  <div class="ans-title"><span class="tag">10</span><h2>最短経路・格子点の数え上げ — 解答・解説</h2></div>
+
+  <div class="ans-item">
+    <div class="aq"><span class="no">(1)</span> (0,0)→(6,4)で(3,2)を通る</div>
+    <div class="sol">(0,0)→(3,2)の経路：<sub>5</sub>C<sub>2</sub>=10。(3,2)→(6,4)の経路（右3・上2）：<sub>5</sub>C<sub>2</sub>=10。積の法則より 10×10=100</div>
+    <div class="final">答え：100通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(2)</span> (0,0)→(6,4)で(3,2)を通らない</div>
+    <div class="sol">全経路：<sub>10</sub>C<sub>4</sub>=210。(3,2)を通る経路は(1)より100。余事象より 210−100=110</div>
+    <div class="final">答え：110通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(3)</span> 0≦x,y≦5の格子点／x+y=5上の格子点</div>
+    <div class="sol">x, yはそれぞれ0〜5の6通りずつあるので、格子点の総数は6×6=36個。x+y=5を満たすのはx=0,1,2,3,4,5のときで、それぞれy=5,4,3,2,1,0となり、すべて0〜5の範囲に収まるので6個。</div>
+    <div class="final">答え：格子点36個／直線上6個</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(4)</span> (0,0)→(4,4)で(2,2)を通らない</div>
+    <div class="sol">全経路：<sub>8</sub>C<sub>4</sub>=70。(2,2)を通る経路：<sub>4</sub>C<sub>2</sub>×<sub>4</sub>C<sub>2</sub>=6×6=36。余事象より 70−36=34</div>
+    <div class="final">答え：34通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(5)</span> (0,0)→(5,5)でy=xの下側のみを通る</div>
+    <div class="sol">
+      これは「対角線を上に越えない」経路数であり、カタラン数 C<sub>n</sub> = <sub>2n</sub>C<sub>n</sub>/(n+1) で与えられる（n=5）。<br>
+      C<sub>5</sub> = <sub>10</sub>C<sub>5</sub>/6 = 252/6 = 42
+    </div>
+    <div class="final">答え：42通り</div>
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント｜解答編</span><span>10｜最短経路・格子点</span></div>
+</div>
+
+<!-- ═══════════════════════ Answers 11 ═══════════════════════ -->
+<div class="page">
+  <div class="ans-title"><span class="tag">11</span><h2>総合問題（国公立入試レベル） — 解答・解説</h2></div>
+
+  <div class="ans-item">
+    <div class="aq"><span class="no">(1)</span> 1〜2nから3数を選び和が偶数</div>
+    <div class="sol">
+      1〜2nには奇数がn個、偶数がn個ある。3数の和が偶数になるのは「奇数の個数が0個または2個」のとき。<br>
+      奇数0個（偶数3個）：<sub>n</sub>C<sub>3</sub> 通り。奇数2個・偶数1個：<sub>n</sub>C<sub>2</sub>×n 通り。<br>
+      合計は <sub>n</sub>C<sub>3</sub>+n・<sub>n</sub>C<sub>2</sub> = n(n−1)(n−2)/6 + n²(n−1)/2 = n(n−1)(2n−1)/3<br>
+      （検算：n=2のとき 2・1・3/3=2。実際に1〜4から3数選ぶ4通り中、和が偶数なのは{1,2,3},{1,3,4}の2通りで一致。）
+    </div>
+    <div class="final">答え：n(n−1)(2n−1)/3 通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(2)</span> 円周上12点・6本の直径で直角三角形</div>
+    <div class="sol">円に内接する三角形が直角三角形になるのは、斜辺が直径となるとき（タレスの定理の逆）に限られる。直径は6本あり、それぞれについて直角の頂点となる残りの点は12−2=10個。よって 6×10=60</div>
+    <div class="final">答え：60個</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(3)</span> 赤4・白3・青2の9個で両端が異なる色</div>
+    <div class="sol">
+      全体の並べ方：9!/(4!3!2!) = 362880/288 = 1260。<br>
+      両端が赤：残り(赤2, 白3, 青2)の並べ方 7!/(2!3!2!)=210。両端が白：残り(赤4,白1,青2) 7!/(4!1!2!)=105。両端が青：残り(赤4,白3,青0) 7!/(4!3!)=35。<br>
+      同色の合計：210+105+35=350。余事象より 1260−350=910
+    </div>
+    <div class="final">答え：910通り</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(4)</span> 要素数が奇数の部分集合の個数</div>
+    <div class="sol">
+      部分集合の総数は2ⁿ。(1+1)ⁿ=Σ<sub>n</sub>C<sub>k</sub>=2ⁿ、(1−1)ⁿ=Σ(−1)<sup>k</sup><sub>n</sub>C<sub>k</sub>=0（n≧1）。<br>
+      2式の差をとると 2×（kが奇数の<sub>n</sub>C<sub>k</sub>の和）=2ⁿ となるので、求める個数は 2<sup>n−1</sup>
+    </div>
+    <div class="final">答え：2<sup>n−1</sup> 個</div>
+  </div>
+  <div class="ans-item">
+    <div class="aq"><span class="no">(5)</span> a₁≦a₂≦a₃≦a₄となる目の出方</div>
+    <div class="sol">
+      単調非減少な並び方は、1〜6から重複を許して4個選んだ「多重集合」1つに対してちょうど1通りずつ対応する（小さい順に並べれば出方が確定するため）。よって求める場合の数は重複組合せ <sub>6</sub>H<sub>4</sub> = <sub>9</sub>C<sub>4</sub> = 126 と一致する。
+    </div>
+    <div class="final">答え：126通り</div>
+  </div>
+
+  <div style="margin-top:24px; padding:14px 16px; background:#f8fafc; border:1.5px solid var(--line); border-radius:10px; font-size:12px; color:var(--sub); line-height:1.9;">
+    お疲れさまでした。ここまで終えたあなたは、場合の数の基礎から国公立入試レベルの応用まで一通り学習したことになります。間違えた問題は日をおいて必ず解き直し、公式早見表（REFページ）を使って公式の使い分けを確認しましょう。次のステップとして「確率」の単元に進むと、場合の数の考え方をそのまま活かすことができます。
+  </div>
+  <div class="page-footer"><span>場合の数 完全攻略プリント｜解答編</span><span>11｜総合問題</span></div>
+</div>
+
+</body>
+</html>
