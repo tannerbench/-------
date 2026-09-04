@@ -1,0 +1,11 @@
+[
+  {
+    "id": "shunsatsu-sankakuhi",
+    "title": "瞬殺三角比",
+    "description": "三角比の値を瞬時に判断するスピードクイズ。0°〜180°の範囲でsin・cos・tanを4択・全10問、7秒の制限時間で出題します。",
+    "path": "瞬殺三角比/index.html",
+    "tags": ["高校数学", "三角比", "スピードゲーム"],
+    "icon": "📐",
+    "accent": "#38bdf8"
+  }
+]
