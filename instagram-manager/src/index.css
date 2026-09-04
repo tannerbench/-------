@@ -1,0 +1,54 @@
+:root {
+  --text: #3d3a42;
+  --text-h: #16131a;
+  --text-muted: #8b8794;
+  --bg: #faf9fb;
+  --surface: #ffffff;
+  --border: #e5e2e9;
+  --accent: #e1306c;
+  --accent-2: #833ab4;
+  --accent-soft: rgba(225, 48, 108, 0.1);
+  --shadow: rgba(20, 10, 30, 0.08) 0 4px 16px -4px;
+
+  --sans: system-ui, 'Hiragino Kaku Gothic ProN', 'Segoe UI', Roboto, sans-serif;
+
+  font: 16px/1.5 var(--sans);
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #d3d0d8;
+    --text-h: #f5f3f7;
+    --text-muted: #9a96a3;
+    --bg: #141218;
+    --surface: #1e1c24;
+    --border: #322f3a;
+    --accent-soft: rgba(225, 48, 108, 0.18);
+    --shadow: rgba(0, 0, 0, 0.4) 0 4px 16px -4px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+h1, h2, h3, h4 {
+  color: var(--text-h);
+  font-weight: 600;
+  margin: 0;
+}
